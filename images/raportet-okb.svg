@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#e9e1cc"/>
+  <rect x="120" y="40" width="560" height="520" fill="#f8f3e6" stroke="#8a6a1e" stroke-width="2"/>
+  <circle cx="400" cy="120" r="42" fill="none" stroke="#1d4d7b" stroke-width="4"/>
+  <text x="400" y="132" text-anchor="middle" fill="#1d4d7b" font-family="Georgia,serif" font-size="34" font-weight="bold">UN</text>
+  <text x="400" y="205" text-anchor="middle" fill="#2b2114" font-family="Georgia,serif" font-size="26" font-weight="bold">KËSHILLI I SIGURIMIT</text>
+  <text x="400" y="245" text-anchor="middle" fill="#5d503c" font-family="Georgia,serif" font-size="20">Rezoluta 1244 · 10 qershor 1999</text>
+  <g stroke="#b9ab8a" stroke-width="3">
+    <line x1="170" y1="300" x2="630" y2="300"/><line x1="170" y1="330" x2="630" y2="330"/>
+    <line x1="170" y1="360" x2="600" y2="360"/><line x1="170" y1="390" x2="630" y2="390"/>
+    <line x1="170" y1="420" x2="560" y2="420"/><line x1="170" y1="450" x2="630" y2="450"/>
+  </g>
+  <text x="400" y="520" text-anchor="middle" fill="#8f2a1d" font-family="Georgia,serif" font-size="18" letter-spacing="3">RAPORTE DHE DOKUMENTE NDËRKOMBËTARE</text>
+</svg>

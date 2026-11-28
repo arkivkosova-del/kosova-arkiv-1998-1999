@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#050505"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <rect x="24" y="24" width="752" height="552" fill="none" stroke="#d4a52d" stroke-width="2"/>
+  <rect x="34" y="34" width="732" height="532" fill="none" stroke="#d4a52d" stroke-opacity=".4" stroke-width="1"/>
+  <text x="400" y="120" text-anchor="middle" fill="#d4a52d" font-family="Georgia,serif" font-size="22" letter-spacing="8">KUJTESA KOMBËTARE</text>
+  <text x="400" y="230" text-anchor="middle" fill="#f2f2f2" font-family="Georgia,serif" font-size="96" font-weight="bold">REÇAK</text>
+  <line x1="250" y1="270" x2="550" y2="270" stroke="#b71c1c" stroke-width="4"/>
+  <text x="400" y="340" text-anchor="middle" fill="#f2f2f2" font-family="Georgia,serif" font-size="44">15 · 01 · 1999</text>
+  <text x="400" y="430" text-anchor="middle" fill="#d4a52d" font-family="Georgia,serif" font-size="120" font-weight="bold">45</text>
+  <text x="400" y="480" text-anchor="middle" fill="#bfd0d8" font-family="Georgia,serif" font-size="22" letter-spacing="4">CIVILË SHQIPTARË TË VRARË</text>
+  <text x="400" y="535" text-anchor="middle" fill="#888" font-family="Georgia,serif" font-size="16" font-style="italic">Dokumentuar nga Misioni Verifikues i OSBE-së</text>
+</svg>

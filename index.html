@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kosova Arkiv // Kujtesa Historike e Luftës 1998-1999</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+    /* ================= DARK MODE (default) ================= */
+    :root, body.mode-dark {
+        --bg-dark: #091b22;
+        --bg-mid: #0f2a34;
+        --bg-card: #122e39;
+        --card-border: rgba(212, 165, 45, 0.14);
+        --accent-gold: #d4a52d;
+        --accent-gold-2: #f0c65e;
+        --accent-red: #b71c1c;
+        --accent-blue: #1d4d7b;
+        --text-light: #edf4f7;
+        --text-muted: #bfd0d8;
+        --input-bg: rgba(255,255,255,0.02);
+        --input-border: rgba(255,255,255,0.12);
+        --nav-bg: rgba(9, 27, 34, 0.94);
+        --timeline-line: #d4a52d;
+        --map-panel-bg: linear-gradient(180deg, #122e39, #0a1d24);
+        --frame-style: 1px solid rgba(212,165,45,0.15);
+    }
+    /* ================= DAY MODE — STIL ANTIK ================= */
+    body.mode-light {
+        --bg-dark: #efe6d0;
+        --bg-mid: #e6dac0;
+        --bg-card: #f7f0de;
+        --card-border: rgba(122, 92, 32, 0.35);
+        --accent-gold: #8a6a1e;
+        --accent-gold-2: #a8842a;
+        --accent-red: #8f2a1d;
+        --accent-blue: #4a5e3a;
+        --text-light: #2b2114;
+        --text-muted: #5d503c;
+        --input-bg: rgba(122, 92, 32, 0.05);
+        --input-border: rgba(122, 92, 32, 0.35);
+        --nav-bg: rgba(239, 230, 208, 0.95);
+        --timeline-line: #8a6a1e;
+        --map-panel-bg: linear-gradient(180deg, #f1e9d5, #e4d7ba);
+        --frame-style: 1px solid rgba(122, 92, 32, 0.35);
+    }
+
+    body {
+        background: radial-gradient(circle at top, rgba(29, 77, 123, 0.18), transparent 30%), linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-mid) 100%);
+        color: var(--text-light);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        overflow-x: hidden;
+        transition: background 0.5s ease, color 0.5s ease;
+    }
+    body.mode-light {
+        background: radial-gradient(circle at top, rgba(168, 132, 42, 0.12), transparent 30%), linear-gradient(180deg, #f2ead6 0%, #e9dfc6 100%);
+    }
+    .text-muted { color: var(--text-muted) !important; }
+    .form-label { color: var(--text-muted) !important; }
+    .form-control::placeholder { color: var(--text-muted) !important; opacity: 0.8; }
+    .nav-link.text-light { color: var(--text-light) !important; }
+    h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
+
+    /* ---- Day mode: stil antik me korniza dhe hartë të vjetër ---- */
+    body.mode-light .card-custom,
+    body.mode-light .modal-content {
+        box-shadow: inset 0 0 0 1px rgba(122,92,32,0.12), 0 10px 30px rgba(60,45,20,0.12);
+    }
+    body.mode-light .card-custom { border: double 3px rgba(122,92,32,0.35); background: linear-gradient(180deg, #f8f2e2, #f1e8d2); }
+    body.mode-light .navbar { border-bottom: 3px double rgba(122,92,32,0.4); }
+    body.mode-light .section-badge { border: 1px solid rgba(122,92,32,0.5); background: rgba(168,132,42,0.08); }
+    body.mode-light .hero-section { border-bottom: 6px double rgba(122,92,32,0.5); }
+    body.mode-light .timeline-item::before { box-shadow: 0 0 0 5px rgba(138,106,30,0.15); }
+    body.mode-light .uck-logo { border: 7px solid rgba(43,33,20,0.85); box-shadow: 0 0 0 12px rgba(143,42,29,0.15), 0 0 40px rgba(122,92,32,0.25); }
+    body.mode-light .map-shell { border: 4px double rgba(122,92,32,0.4); background: #ece0c4; }
+    body.mode-light .catalog-summary { border: 1px dashed rgba(122,92,32,0.45); background: rgba(168,132,42,0.06); }
+    body.mode-light .catalog-filter { border: 1px solid rgba(122,92,32,0.35); }
+    body.mode-light footer { border-top: 3px double rgba(122,92,32,0.4) !important; }
+
+    .navbar {
+        background-color: var(--nav-bg) !important;
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(212, 165, 45, 0.15);
+        transition: background-color 0.5s ease;
+    }
+    .navbar-brand small { transition: color 0.5s; }
+    body.mode-light .navbar-brand small { color: var(--accent-gold); }
+
+    /* ================= HERO ================= */
+    .hero-section {
+        position: relative;
+        background: linear-gradient(120deg, rgba(9, 27, 34, 0.82), rgba(9, 27, 34, 0.72)), url('images/drenica.jpg');
+        background-size: cover;
+        background-position: center;
+        padding: 180px 0 120px 0;
+        overflow: hidden;
+    }
+    body.mode-light .hero-section {
+        background: linear-gradient(120deg, rgba(80, 62, 30, 0.55), rgba(50, 40, 20, 0.45)), url('images/drenica.jpg');
+    }
+    .hero-section::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(183, 28, 28, 0.18), transparent 25%, transparent 75%, rgba(29, 77, 123, 0.18));
+        pointer-events: none;
+    }
+    .hero-section .container { position: relative; z-index: 1; }
+    .uck-logo {
+        width: min(360px, 80vw);
+        height: min(360px, 80vw);
+        border-radius: 50%;
+        background: #000 url('images/uck-emblem.jpg') center / cover no-repeat;
+        border: 7px solid rgba(255,255,255,0.9);
+        box-shadow: 0 0 0 12px rgba(227,8,8,0.2), 0 0 60px rgba(227,8,8,0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2.2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .card-custom {
+        background: linear-gradient(180deg, rgba(18,46,57,0.98), rgba(12,28,35,0.98));
+        border: var(--frame-style);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+    }
+    body.mode-light .card-custom { background: linear-gradient(180deg, #f8f2e2, #f0e7d0); }
+    .card-custom:hover { border-color: var(--accent-gold); transform: translateY(-5px); }
+    .btn-gold {
+        background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-2));
+        color: #1b1b1b; font-weight: 700; border: none; transition: all 0.3s ease;
+    }
+    body.mode-dark .btn-gold { color: #0b1720; }
+    .btn-gold:hover { background: linear-gradient(135deg, var(--accent-gold-2), var(--accent-gold)); color: #1b1b1b; transform: translateY(-1px); }
+    .btn-outline-light { border-color: var(--text-muted); color: var(--text-light); }
+    .btn-outline-light:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+    .text-gold { color: var(--accent-gold) !important; }
+    .section-badge {
+        display: inline-block; padding: 0.45rem 1rem;
+        border: 1px solid rgba(212, 165, 45, 0.4); border-radius: 999px;
+        background: rgba(212, 165, 45, 0.08);
+        letter-spacing: 0.2rem; text-transform: uppercase; font-size: 10px; color: var(--accent-gold);
+    }
+    .badge.bg-dark { background: rgba(0,0,0,0.35) !important; border: 1px solid var(--accent-gold) !important; color: var(--accent-gold) !important; }
+
+    /* ================= TIMELINE ================= */
+    .timeline-item {
+        border-left: 2px solid var(--timeline-line);
+        padding-left: 25px; position: relative; margin-bottom: 40px;
+    }
+    .timeline-item::before {
+        content: ''; position: absolute; left: -7px; top: 0;
+        width: 12px; height: 12px; border-radius: 50%;
+        background-color: var(--timeline-line);
+        box-shadow: 0 0 0 5px rgba(212, 165, 45, 0.12);
+    }
+
+    /* ================= HARTA ================= */
+    .archive-map {
+        background: var(--bg-mid);
+        border-top: 1px solid rgba(212, 165, 45, 0.14);
+        border-bottom: 1px solid rgba(212, 165, 45, 0.14);
+    }
+    .map-shell {
+        display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.8fr);
+        min-height: 520px; border: 1px solid rgba(212, 165, 45, 0.18); background: #142f38;
+        transition: border-color 0.5s;
+    }
+    #archiveMap { min-height: 520px; background: #dfe6e3; }
+    .map-panel {
+        padding: 2rem; background: var(--map-panel-bg);
+        border-left: 1px solid rgba(212, 165, 45, 0.18);
+        transition: background 0.5s;
+    }
+    .map-panel .map-kicker { color: var(--accent-gold); font-size: 0.7rem; letter-spacing: 0.14rem; text-transform: uppercase; }
+    .map-panel h3 { color: var(--text-light); margin: 0.65rem 0 0.8rem; }
+    .map-panel p { color: var(--text-muted); }
+    .map-panel .map-meta {
+        display: grid; gap: 0.65rem; margin-top: 1.5rem; padding-top: 1.2rem;
+        border-top: 1px solid rgba(128,128,128,0.25);
+    }
+    .map-meta span { display: flex; justify-content: space-between; gap: 1rem; color: var(--text-muted); font-size: 0.8rem; }
+    .map-meta strong { color: var(--accent-gold); font-weight: 600; }
+    .map-legend {
+        position: absolute; bottom: 24px; left: 12px; z-index: 500;
+        background: rgba(10,25,31,0.92); border: 1px solid rgba(212,165,45,0.4);
+        padding: 0.6rem 0.9rem; font-size: 0.72rem; color: #edf4f7;
+        backdrop-filter: blur(4px); border-radius: 2px;
+    }
+    .map-legend div { display: flex; align-items: center; gap: 0.5rem; margin: 0.15rem 0; }
+    .legend-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 2px solid #fff; }
+    .map-controls { display: flex; gap: 0.5rem; margin-top: 1.2rem; flex-wrap: wrap; }
+    .map-controls button {
+        flex: 1; border: 1px solid var(--accent-gold); background: transparent;
+        color: var(--accent-gold); font-size: 0.68rem; letter-spacing: 0.1rem;
+        text-transform: uppercase; padding: 0.45rem 0.6rem; transition: all 0.2s;
+    }
+    .map-controls button.active, .map-controls button:hover { background: var(--accent-gold); color: #1b1b1b; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #122e39; color: #edf4f7; }
+    .leaflet-popup-content b { color: #d4a52d; }
+    .leaflet-bar a { background: #122e39 !important; color: #edf4f7 !important; border-color: rgba(212,165,45,0.3) !important; }
+    .leaflet-control-attribution { background: rgba(255,255,255,0.85) !important; font-size: 10px; }
+    .archive-marker { width: 18px; height: 18px; border-radius: 50%; background: #b71c1c; border: 3px solid #fff; box-shadow: 0 0 0 4px rgba(183, 28, 28, 0.3); transition: transform 0.2s; }
+    .marker-1999 { background: #1d4d7b; box-shadow: 0 0 0 4px rgba(29, 77, 123, 0.3); }
+    .leaflet-marker-icon:hover .archive-marker, .leaflet-marker-icon.active-marker .archive-marker { transform: scale(1.35); }
+    .leaflet-tooltip.archive-tooltip {
+        background: rgba(10,25,31,0.92); color: #edf4f7; border: 1px solid rgba(212,165,45,0.4);
+        font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; letter-spacing: 0.06rem;
+        box-shadow: none;
+    }
+    .leaflet-tooltip.archive-tooltip::before { display: none; }
+    @media (max-width: 900px) {
+        .map-shell { grid-template-columns: 1fr; }
+        .map-panel { border-left: 0; border-top: 1px solid rgba(212, 165, 45, 0.18); }
+    }
+
+    .kosovo-context {
+        position: relative; background: var(--bg-dark);
+        border-top: 1px solid rgba(212, 165, 45, 0.18); border-bottom: 1px solid rgba(212, 165, 45, 0.18);
+        transition: background 0.5s;
+    }
+    body.mode-light .kosovo-context::before { background: linear-gradient(180deg, #a3262e 0 33%, #d8cbaa 33% 66%, #3c5a3a 66% 100%); }
+    .kosovo-context::before {
+        content: ""; position: absolute; inset: 0 auto 0 0; width: 6px;
+        background: linear-gradient(180deg, #d20f25 0 33%, #f2f2f2 33% 66%, #244f8f 66% 100%);
+    }
+    .context-mark {
+        width: 48px; height: 48px; flex: 0 0 48px;
+        border: 1px solid rgba(212, 165, 45, 0.5);
+        background: #000 url('images/uck-emblem.jpg') center / cover no-repeat;
+    }
+    .service-icon {
+        width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 50%; background: linear-gradient(135deg, rgba(212,165,45,0.18), rgba(29,77,123,0.22));
+        color: var(--accent-gold); font-size: 1.2rem;
+    }
+    .catalog-toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.5rem; }
+    .catalog-filter {
+        border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-light);
+        padding: 0.7rem 1.2rem; font-size: 0.78rem; letter-spacing: 0.12rem; text-transform: uppercase; transition: all 0.2s ease;
+    }
+    .catalog-filter.active, .catalog-filter:hover { background: var(--accent-gold); color: #1b1b1b; border-color: var(--accent-gold); }
+    .catalog-summary {
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+        margin: 1.5rem 0 0.75rem; padding: 0.9rem 1.1rem;
+        background: var(--input-bg); border: 1px solid rgba(212, 165, 45, 0.15);
+    }
+    .archive-card { display: block; transition: all 0.3s ease; cursor: pointer; }
+    .archive-card .card-custom { height: 100%; }
+    .archive-card img { filter: sepia(0.25) contrast(1.02); transition: filter 0.4s ease, transform 0.5s ease; }
+    body.mode-light .archive-card img { filter: sepia(0.45) contrast(0.98); }
+    .archive-card:hover img { filter: sepia(0.05) contrast(1.05); transform: scale(1.03); }
+    .archive-card .img-wrap { overflow: hidden; }
+    .form-control, .form-select {
+        background-color: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-light);
+    }
+    .form-select option { background: #122e39; color: #edf4f7; }
+    body.mode-light .form-select option { background: #f1e8d2; color: #2b2114; }
+    .modal-content {
+        background: linear-gradient(180deg, #122e39 0%, #0d1d26 100%);
+        border: 1px solid rgba(212,165,45,0.25); border-radius: 0; color: var(--text-light);
+    }
+    body.mode-light .modal-content { background: linear-gradient(180deg, #f8f2e2, #ede2c8); }
+    .modal-header, .modal-footer { border-color: rgba(128,128,128,0.25); }
+    .modal-body img { width: 100%; height: 340px; object-fit: contain; background: #000; margin-bottom: 1rem; }
+    body.mode-light .modal-body img { background: #e9dfc4; }
+    .form-control:focus, .form-select:focus {
+        background-color: var(--input-bg); border-color: var(--accent-gold); color: var(--text-light);
+        box-shadow: 0 0 0 0.25rem rgba(212, 165, 45, 0.18);
+    }
+    .theme-toggle {
+        width: 42px; height: 42px; border-radius: 50%;
+        border: 1px solid var(--accent-gold); background: transparent; color: var(--accent-gold);
+        display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    .theme-toggle:hover { background: var(--accent-gold); color: #1b1b1b; }
+    footer { transition: background 0.5s; }
+    body.mode-light footer { background: #e2d5b8 !important; }
+    #creator-contact { transition: background 0.5s; }
+    body.mode-light #creator-contact { background: #e2d5b8 !important; color: #2b2114 !important; }
+    .hero-section h1 { color: #fff; }
+    .hero-lead { color: #dfe7ea; }
+    .hero-outline { border-color: rgba(255,255,255,0.7); color: #fff; }
+    .anthem-btn {
+        display: inline-flex; align-items: center; gap: 0.6rem;
+        background: rgba(0,0,0,0.45); color: #fff; border: 1px solid var(--accent-gold);
+        padding: 0.55rem 1.2rem; border-radius: 999px; font-size: 0.78rem; letter-spacing: 0.08rem; text-transform: uppercase;
+        transition: all 0.25s ease;
+    }
+    .anthem-btn:hover, .anthem-btn[aria-pressed="true"] { background: var(--accent-gold); color: #1b1b1b; }
+    .lang-switcher { display: inline-flex; border: 1px solid var(--accent-gold); }
+    .lang-switcher button {
+        background: transparent; border: 0; color: var(--accent-gold);
+        font-size: 0.7rem; font-weight: 700; padding: 0.45rem 0.55rem; letter-spacing: 0.05rem;
+    }
+    .lang-switcher button.active, .lang-switcher button:hover { background: var(--accent-gold); color: #1b1b1b; }
+    .text-normal { text-transform: none; }
+    .auth-tabs .nav-link { color: var(--text-muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+    .auth-tabs .nav-link.active { color: var(--accent-gold); background: transparent; border-bottom-color: var(--accent-gold); }
+    .auth-msg { min-height: 1.5rem; font-size: 0.85rem; }
+    .auth-msg.error { color: #ff8a80; }
+    body.mode-light .auth-msg.error { color: #8f2a1d; }
+    .auth-msg.success { color: var(--accent-gold); }
+    .contact-card a { color: var(--accent-gold); text-decoration: none; }
+    .contact-card a:hover { text-decoration: underline; }
+    body.mode-light .btn-close-white { filter: none; }
+    body.mode-light .navbar-toggler-icon { filter: invert(0.7); }
+    html { scroll-padding-top: 90px; }
+</style>
+</head>
+<body class="mode-dark">
+
+<!-- NAVIGATION -->
+<nav class="navbar navbar-expand-xl navbar-dark fixed-top py-3">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#top">
+            <div class="p-2 border border-warning text-gold font-serif fw-bold">KA</div>
+            <div>
+                <span class="d-block fw-bold tracking-wider fs-6" style="color:var(--text-light)">KOSOVA ARKIV</span>
+                <small class="text-gold fs-7" style="font-size: 10px; letter-spacing: 2px;" data-i18n="brandSub">VJETARI I LUFTËS 1998-1999</small>
+            </div>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+            <ul class="navbar-nav align-items-xl-center gap-2 gap-xl-3 text-uppercase fs-7 fw-medium">
+                <li class="nav-item"><a class="nav-link text-light" href="#arkiva" data-i18n="navSearch">Kërko në Arkiv</a></li>
+                <li class="nav-item"><a class="nav-link text-light" href="#kronologjia" data-i18n="navTimeline">Kronologjia</a></li>
+                <li class="nav-item"><a class="nav-link text-light" href="#harta" data-i18n="navMap">Harta</a></li>
+                <li class="nav-item"><a class="nav-link text-light" href="#galeria" data-i18n="navGallery">Dokumentet & Fotot</a></li>
+                <li class="nav-item"><a class="nav-link text-light" href="#kontribuho" data-i18n="navContribute">Shto Dëshmi</a></li>
+                <li class="nav-item"><a class="nav-link text-light" href="#kontakti" data-i18n="navContact">Kontakti</a></li>
+                <li class="nav-item d-flex align-items-center gap-2">
+                    <div class="lang-switcher" role="group" aria-label="Gjuha">
+                        <button type="button" data-lang="sq" title="Shqip">SQ</button>
+                        <button type="button" data-lang="en" title="English">EN</button>
+                        <button type="button" data-lang="de" title="Deutsch">DE</button>
+                    </div>
+                    <button class="theme-toggle" id="themeToggle" type="button" title="Dark / Day mode" aria-label="Ndrysho temën">
+                        <i class="fa-solid fa-moon" id="themeIcon"></i>
+                    </button>
+                </li>
+                <li class="nav-item d-flex align-items-center gap-2" id="authGuest">
+                    <button type="button" class="btn btn-outline-light btn-sm px-3 py-2 rounded-0" data-auth-open="login"><i class="fa-solid fa-right-to-bracket me-1"></i><span data-i18n="login">Kyçu</span></button>
+                    <button type="button" class="btn btn-gold btn-sm px-3 py-2 rounded-0" data-auth-open="signup"><i class="fa-solid fa-user-plus me-1"></i><span data-i18n="signup">Regjistrohu</span></button>
+                </li>
+                <li class="nav-item d-none align-items-center gap-2" id="authUser">
+                    <span class="text-gold fs-7 text-normal" id="authUserName"><i class="fa-solid fa-user me-1"></i></span>
+                    <button type="button" class="btn btn-outline-light btn-sm px-3 py-2 rounded-0" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-1"></i><span data-i18n="logout">Dil</span></button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO SECTION -->
+<header id="top" class="hero-section text-center">
+    <div class="container">
+        <div class="uck-logo" role="img" aria-label="UÇK emblem"></div>
+        <span class="badge bg-dark border border-warning px-3 py-2 mb-3 text-uppercase tracking-widest" style="letter-spacing: 3px; font-size: 10px;" data-i18n="heroBadge">Arkiva Kombëtare Digjitale</span>
+        <h1 class="display-3 fw-light mb-4"><span data-i18n="heroTitle">Kujtesa Historike e Kosovës</span> <br><span class="italic text-gold">1998 - 1999</span></h1>
+        <p class="lead hero-lead mx-auto mb-5" style="max-width: 650px;" data-i18n="heroText">
+            Ruajtja e dokumenteve, dëshmive, fotografive dhe ngjarjeve që shënuan luftën çlirimtare dhe historinë e popullit të Kosovës.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="#arkiva" class="btn btn-gold px-5 py-3 rounded-0 text-uppercase tracking-wider fs-7" data-i18n="heroExplore">Hulumto Arkivën</a>
+            <a href="#kronologjia" class="btn btn-outline-light hero-outline px-5 py-3 rounded-0 text-uppercase tracking-wider fs-7" data-i18n="heroTimeline">Shiko Kronologjinë</a>
+        </div>
+        <button type="button" id="anthemToggle" class="anthem-btn mt-4" aria-pressed="false">
+            <i class="fa-solid fa-play" id="anthemIcon"></i>
+            <span data-i18n="anthemPlay">Dëgjo Marshin e UÇK-së</span>
+        </button>
+        <audio id="anthemAudio" src="audio/marshi-uck.mp3" preload="none"></audio>
+    </div>
+</header>
+
+<!-- KOSOVA SOT -->
+<section class="kosovo-context py-4" aria-label="Konteksti i arkivit">
+    <div class="container">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-3 gap-lg-4">
+            <div class="context-mark" aria-hidden="true"></div>
+            <div class="flex-grow-1">
+                <div class="text-gold text-uppercase fs-7 fw-bold tracking-widest" data-i18n="ctxKicker">Kosova sot • Kujtesa që mbetet</div>
+                <p class="mb-0 mt-1" style="color:var(--text-light)" data-i18n="ctxText">Dokumentojmë historinë e luftës, sakrificën e popullit dhe rrëfimet e familjeve me respekt, verifikim dhe dinjitet.</p>
+            </div>
+            <a href="#about" class="btn btn-outline-light rounded-0 px-4 py-2 text-uppercase fs-7 fw-bold" data-i18n="ctxBtn">Mbi misionin</a>
+        </div>
+    </div>
+</section>
+
+<!-- KËRKUESI I ARKIVIT -->
+<section id="arkiva" class="py-5 border-bottom border-secondary border-opacity-25" style="background:var(--bg-mid)">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="text-gold text-uppercase tracking-widest fs-7" data-i18n="searchKicker">Kërkim i Avancuar</span>
+            <h2 class="fw-light display-5" data-i18n="searchTitle">Kërko në Dokumente & Dëshmi</h2>
+        </div>
+        <div class="card-custom p-4 p-md-5 rounded-0">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fs-7 text-uppercase">Fjala Kyçe / Titulli</label>
+                    <input type="text" id="searchInput" class="form-control rounded-0 py-3" placeholder="p.sh. Drenica, Beteja, Refugjatë...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fs-7 text-uppercase">Kategoria</label>
+                    <select id="categorySelect" class="form-select rounded-0 py-3">
+                        <option value="all">Të gjitha kategoritë</option>
+                        <option value="dokument">Dokumente Zyrtare</option>
+                        <option value="foto">Fotografi Historike</option>
+                        <option value="deshmi">Dëshmi / Intervista</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fs-7 text-uppercase">Viti</label>
+                    <select id="yearSelect" class="form-select rounded-0 py-3">
+                        <option value="all">Të gjitha vitet</option>
+                        <option value="1998">1998</option>
+                        <option value="1999">1999</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" id="searchBtn" class="btn btn-gold w-100 py-3 rounded-0 text-uppercase fw-bold" data-i18n="searchBtn">Kërko</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- KRONOLOGJIA -->
+<section id="kronologjia" class="py-5" style="background:var(--bg-dark)">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <span class="text-gold text-uppercase tracking-widest fs-7" data-i18n="tlKicker">Shtigjet e Historisë</span>
+            <h2 class="fw-light display-5" data-i18n="tlTitle">Kronologjia e Ngjarjeve 1998-1999</h2>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="timeline-item">
+                    <span class="text-gold fw-bold fs-7">Mars 1998</span>
+                    <h4 class="mt-1" style="color:var(--text-light)">Epopeja e UÇK-së dhe Sulmi në Prekaz</h4>
+                    <p class="text-muted">Rezistenca legjendare e Komandantit Legjendar Adem Jashari dhe familjes Jashari në Prekaz, ngjarja që ktheu rrjedhën e historisë dhe vetëdijesimit ndërkombëtar.</p>
+                </div>
+                <div class="timeline-item">
+                    <span class="text-gold fw-bold fs-7">Nëntor 1998</span>
+                    <h4 class="mt-1" style="color:var(--text-light)">Zgjerimi i Zonave të Operacionit të UÇK-së</h4>
+                    <p class="text-muted">Shtabi i Përgjithshëm i UÇK-së formalizoi shtatë Zonat Operative në mbarë Kosovën.</p>
+                </div>
+                <div class="timeline-item">
+                    <span class="text-gold fw-bold fs-7">24 mars 1999 - 10 qershor 1999</span>
+                    <h4 class="mt-1" style="color:var(--text-light)">Fushata e NATO-s dhe Spastrimi Etnik</h4>
+                    <p class="text-muted">NATO filloi fushatën ajrore kundër Republikës Federale të Jugosllavisë për të ndalur dhunën dhe krizën humanitare në Kosovë. Gjatë kësaj periudhe, forcat serbe kryen dëbime masive të shqiptarëve të Kosovës, duke detyruar qindra mijëra civilë të largoheshin nga shtëpitë e tyre. Fushata e NATO-s përfundoi më 10 qershor 1999, pas së cilës forcat serbe u tërhoqën nga Kosova dhe u vendosën forcat paqeruajtëse ndërkombëtare.</p>
+                </div>
+                <div class="timeline-item border-0">
+                    <span class="text-gold fw-bold fs-7">12 Qershor 1999</span>
+                    <h4 class="mt-1" style="color:var(--text-light)">Hyrja e Trupave të NATO-s dhe Çlirimi i Kosovës</h4>
+                    <p class="text-muted">Forcat paqeruajtëse të NATO-s (KFOR) hynë në Kosovë pas miratimit të Rezolutës 1244 të OKB-së dhe fillimit të tërheqjes së forcave serbe. Hyrja e KFOR-it shënoi fundin e luftës në Kosovë, krijimin e një mjedisi të sigurt dhe kthimin e refugjatëve në vendin e tyre.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PERMISSION -->
+<section id="permisionet" class="py-5" style="background: var(--bg-mid);">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <span class="section-badge" data-i18n="permKicker">Lejet & Rregullat</span>
+            <h2 class="fw-light display-5 mt-3">Arkiva e Kosovës mbrohet me respekt për kujtesën, privatësinë dhe vërtetësinë</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4 rounded-0">
+                    <div class="service-icon mb-3"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h5 class="font-serif" style="color:var(--text-light)">Privatësia e Donatorëve</h5>
+                    <p class="text-muted mb-0">Të dhënat personale janë të mbrojtura dhe përdoren vetëm për verifikim, arkivim dhe kontakt të nevojshëm me autorët e materialit.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4 rounded-0">
+                    <div class="service-icon mb-3"><i class="fa-solid fa-file-circle-check"></i></div>
+                    <h5 class="font-serif" style="color:var(--text-light)">Verifikimi i Dokumenteve</h5>
+                    <p class="text-muted mb-0">Çdo material i dorëzuar kalon kontrollin e përmbajtjes, origjinës dhe kontekstit historik para se të publikohet në arkivë.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4 rounded-0">
+                    <div class="service-icon mb-3"><i class="fa-solid fa-scale-balanced"></i></div>
+                    <h5 class="font-serif" style="color:var(--text-light)">Përdorim i Autorit</h5>
+                    <p class="text-muted mb-0">Përdorimi i dokumenteve dhe fotografive në publikim kërkon citim të saktë të burimit dhe miratimin e pronarit të materialit.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- STATISTIKAT -->
+<section class="py-5" style="background: var(--bg-dark);">
+    <div class="container py-3">
+        <div class="row g-4 text-center">
+            <div class="col-md-4"><div class="card-custom p-4 rounded-0 h-100"><div class="text-gold display-6 fw-bold">146</div><div class="text-uppercase fs-7 text-muted mt-2">Dokumente</div></div></div>
+            <div class="col-md-4"><div class="card-custom p-4 rounded-0 h-100"><div class="text-gold display-6 fw-bold">238</div><div class="text-uppercase fs-7 text-muted mt-2">Fotografi</div></div></div>
+            <div class="col-md-4"><div class="card-custom p-4 rounded-0 h-100"><div class="text-gold display-6 fw-bold">31</div><div class="text-uppercase fs-7 text-muted mt-2">Dëshmi</div></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURED: REÇAKU -->
+<section id="featured" class="py-5" style="background: var(--bg-mid);">
+    <div class="container py-3">
+        <div class="text-center mb-4">
+            <span class="text-gold text-uppercase tracking-widest fs-7">Featured archive item</span>
+            <h2 class="fw-light display-5">Reçaku – Dëshmia e një masakre të dokumentuar</h2>
+        </div>
+        <div class="card-custom p-0 overflow-hidden rounded-0">
+            <div class="row g-0 align-items-center">
+                <div class="col-lg-6">
+                    <img src="images/recaku-poster.svg" alt="Dokumentim i Reçakut" class="w-100 object-fit-cover" style="min-height: 420px;">
+                </div>
+                <div class="col-lg-6 p-4 p-lg-5">
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge bg-dark fs-7">Dokument</span>
+                        <span class="badge bg-dark fs-7">1999</span>
+                        <span class="badge bg-dark fs-7">Reçak</span>
+                    </div>
+                    <h3 class="font-serif mb-3" style="color:var(--text-light)">Masakra e Reçakut, 15 janar 1999</h3>
+                    <p class="text-muted mb-4">
+                        Një nga ngjarjet më të rëndësishme dhe të dokumentuara të luftës në Kosovë: 45 shqiptarë, përfshirë gra, fëmijë dhe burra, u vranë në Reçak, një ngjarje që u dokumentua nga organizata ndërkombëtare dhe mbeti simbol i dhimbjes kombëtare.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <div><div class="text-gold fw-bold fs-4">45</div><div class="text-muted fs-7">Viktima</div></div>
+                        <div><div class="text-gold fw-bold fs-4">1</div><div class="text-muted fs-7">Ngjarje simbolike</div></div>
+                        <div><div class="text-gold fw-bold fs-4">OSBE</div><div class="text-muted fs-7">Dokumentim</div></div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="images/recaku-poster.svg" download="recaku-15-janar-1999.svg" class="btn btn-gold px-4 py-3 rounded-0 text-uppercase fw-bold"><span data-i18n="download">Shkarko / Shiko dokumentin</span></a>
+                        <button type="button" class="btn btn-outline-light px-4 py-3 rounded-0 text-uppercase fw-bold" data-i18n="preview" data-title="Masakra e Reçakut" data-category="dokument" data-year="1999" data-image="images/recaku-poster.svg" data-description="Dokumentimi i masakrisë së Reçakut, një nga ngjarjet më të dhimbshme të luftës dhe një simbol i kujtesës kombëtare për Kosovën.">Shiko</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= HARTA (STRUKTURË E SHTESUAR — jashtë Featured) ================= -->
+<section id="harta" class="archive-map py-5">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <span class="text-gold text-uppercase tracking-widest fs-7" data-i18n="mapKicker">Gjeografia e kujtesës</span>
+            <h2 class="fw-light display-5" data-i18n="mapTitle">Harta e ngjarjeve në Kosovë</h2>
+            <p class="text-muted mx-auto mb-0" style="max-width: 680px;">Zgjidh një vend në hartë për të parë ngjarjet, dëshmitë dhe materialet arkivore që lidhen me atë zonë. Shënuesit e kuq i takojnë vitit 1998, të kaltërit vitit 1999.</p>
+        </div>
+
+        <div class="map-shell" style="position:relative">
+            <div id="archiveMap" aria-label="Harta interaktive e vendeve historike në Kosovë"></div>
+            <div class="map-legend">
+                <div><span class="legend-dot" style="background:#b71c1c"></span> Ngjarjet e vitit 1998</div>
+                <div><span class="legend-dot" style="background:#1d4d7b"></span> Ngjarjet e vitit 1999</div>
+            </div>
+            <aside class="map-panel" aria-live="polite">
+                <div id="mapPanel">
+                <span class="map-kicker">Zgjidh një pikë në hartë</span>
+                <h3>Harta e kujtesës</h3>
+                <p>Kliko mbi një shënues për të hapur përmbledhjen historike të asaj zone.</p>
+                <div class="map-meta">
+                    <span><strong>Zona të arkivuara</strong><strong id="mapLocationCount">0</strong></span>
+                    <span><strong>Periudha</strong><span>1998–1999</span></span>
+                    <span><strong>Materiale</strong><span>Foto, dokumente, dëshmi</span></span>
+                </div>
+                </div>
+                <div class="map-controls">
+                    <button type="button" class="active" data-year-filter="all" data-i18n="cat_all">Të gjitha</button>
+                    <button type="button" data-year-filter="1998">1998</button>
+                    <button type="button" data-year-filter="1999">1999</button>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<!-- ================= KATALOGU ================= -->
+<section id="galeria" class="py-5" style="background:var(--bg-mid)">
+    <div class="container py-5">
+        <div class="text-center mb-4">
+            <span class="text-gold text-uppercase tracking-widest fs-7" data-i18n="galKicker">Katalog i Plotë</span>
+            <h2 class="fw-light display-5 mb-0" data-i18n="galTitle">Dokumente, Fotografi dhe Dëshmi Historike</h2>
+        </div>
+
+        <div class="catalog-toolbar">
+            <button class="catalog-filter active" data-filter="all" type="button" data-i18n="cat_all">Të gjitha</button>
+            <button class="catalog-filter" data-filter="foto" type="button" data-i18n="cat_foto">Fotografi</button>
+            <button class="catalog-filter" data-filter="dokument" type="button" data-i18n="cat_dokument">Dokumente</button>
+            <button class="catalog-filter" data-filter="deshmi" type="button" data-i18n="cat_deshmi">Dëshmi</button>
+        </div>
+
+        <div class="row g-4 mt-2">
+            <aside class="col-lg-3">
+                <div class="card-custom p-4 rounded-0 h-100">
+                    <h4 class="font-serif mb-4" style="color:var(--text-light)" data-i18n="advFilters">Filtra të avancuar</h4>
+                    <div class="mb-3">
+                        <label class="form-label fs-7 text-uppercase">Viti</label>
+                        <select id="sidebarYearSelect" class="form-select rounded-0 py-2">
+                            <option value="all">Të gjitha vitet</option>
+                            <option value="1998">1998</option>
+                            <option value="1999">1999</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fs-7 text-uppercase">Zona</label>
+                        <select id="zoneSelect" class="form-select rounded-0 py-2">
+                            <option value="all">Të gjitha zonat</option>
+                            <option value="prekaz">Prekaz</option>
+                            <option value="drenica">Drenica</option>
+                            <option value="dukagjin">Dukagjin / Deçan</option>
+                            <option value="prishtina">Prishtinë</option>
+                            <option value="recak">Reçak</option>
+                            <option value="kfor">KFOR</option>
+                            <option value="refugjatet">Refugjatët</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fs-7 text-uppercase">Lloji</label>
+                        <select id="typeSelect" class="form-select rounded-0 py-2">
+                            <option value="all">Të gjitha llojet</option>
+                            <option value="foto">Fotografi</option>
+                            <option value="dokument">Dokumente</option>
+                            <option value="deshmi">Dëshmi</option>
+                        </select>
+                    </div>
+                    <button type="button" id="applySidebarFilters" class="btn btn-gold w-100 rounded-0 py-3 text-uppercase fw-bold" data-i18n="filterBtn">Filtro</button>
+                </div>
+            </aside>
+
+            <div class="col-lg-9">
+                <div class="catalog-summary">
+                    <div class="text-muted fs-7 mb-0">Rezultatet: <strong id="resultCount" class="text-gold">0</strong> artikuj</div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-outline-light btn-sm" id="prevPage" type="button" data-i18n="prev">Prapa</button>
+                        <span class="text-gold fs-7 fw-bold" id="pageIndicator">Faqe 1/1</span>
+                        <button class="btn btn-outline-light btn-sm" id="nextPage" type="button" data-i18n="next">Para</button>
+                    </div>
+                </div>
+
+                <div class="row g-4 mt-2" id="archiveGrid">
+
+                    <div class="col-md-6 archive-card" data-category="foto" data-year="1998" data-zone="prekaz" data-title="luftetaret e uck se drenices" data-image="images/dukagjini.jpg" data-description="Luftëtarët e UÇK-së të Drenicës gjatë luftës 1998-1999 — portret i trimave që mbrojtën trojet e tyre.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/dukagjini.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Luftëtarët e UÇK-së"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Fotografi</span>
+                                    <span class="text-muted fs-7">1998</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Luftëtarët e UÇK-së — Drenica 1998</h5>
+                                <p class="text-muted fs-7 mt-2">Portret i luftëtarëve të Ushtrisë Çlirimtare të Kosovës, të cilët ngritën rezistencën e armatosur dhe luftuan për lirinë e trojeve shqiptare.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="foto" data-year="1998" data-zone="prekaz" data-title="prekaz familja jashari kulla memoriali" data-image="images/prekazi.jpg" data-description="Kulla e familjes Jashari në Prekaz, sot memorial kombëtar i qëndresës së marsit 1998.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/prekazi.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Kulla e Jasharëve në Prekaz"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Fotografi</span>
+                                    <span class="text-muted fs-7">1998</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Kulla e Jasharëve — Prekaz</h5>
+                                <p class="text-muted fs-7 mt-2">Forcat serbe sulmuan kompleksin e familjes Jashari në Prekaz. Gjatë sulmit ranë Adem Jashari, Hamëz Jashari dhe shumica e anëtarëve të familjes, gjithsej 59 persona. Ngjarja u bë simbol i rezistencës dhe i luftës për liri në Kosovë.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="dokument" data-year="1998" data-zone="prekaz" data-title="femijet e jashareve poster kujtese" data-image="images/femijet-jashari.jpg" data-description="Kujtesa e fëmijëve të familjes Jashari — Blerina (7), Fatime (8), Blerim (12) — viktimat më të vogla të sulmit në Prekaz.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/femijet-jashari.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Fëmijët e familjes Jashari"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Dokument</span>
+                                    <span class="text-muted fs-7">1998</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Fëmijët e Jasharëve</h5>
+                                <p class="text-muted fs-7 mt-2">Në mars 1998, gjatë sulmit në Prekaz, forcat serbe vranë dhjetëra anëtarë të familjes Jashari, mes tyre edhe fëmijë. Në shtëpinë e Shaban Jasharit u vranë disa fëmijë, përfshirë Blerina (7), Fatime (8), Blerim (12) dhe të tjerë. Besarta Jashari, 11-vjeçare, mbijetoi dhe u bë dëshmitare e ngjarjes.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="foto" data-year="1998" data-zone="drenica" data-title="drenica shkaterrimet e luftes" data-image="images/drenica.jpg" data-description="Shtëpi të shkatërruara dhe tym në Drenicë gjatë ofensivave të vitit 1998.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/drenica.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Shkatërrime në Drenicë"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Fotografi</span>
+                                    <span class="text-muted fs-7">1998</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Drenica 1998–1999 — Shkatërrimet e Luftës</h5>
+                                <p class="text-muted fs-7 mt-2">Drenica ishte një nga qendrat kryesore të rezistencës gjatë Luftës së Kosovës. Në këtë rajon veproi fuqishëm UÇK-ja dhe u zhvilluan disa nga betejat më të rëndësishme kundër forcave serbe. Për shkak të rolit të saj në luftë, Drenica u përball me sulme të shumta dhe humbje të mëdha civile.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="foto" data-year="1998" data-zone="drenica" data-title="protestat popullore kunder represionit" data-image="images/protesta-popullore.jpg" data-description="Protestat popullore kundër represionit serb dhe prania e forcave të armatosura gjatë viteve 1997-1998.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/protesta-popullore.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Protesta popullore"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Fotografi</span>
+                                    <span class="text-muted fs-7">1998</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Protestat Popullore 1997–1998</h5>
+                                <p class="text-muted fs-7 mt-2">Gjatë viteve 1997–1998, qytetarët e Kosovës dolën në protesta masive paqësore kundër represionit dhe diskriminimit. Ato protesta u përballën me forcën e regjimit dhe u shndërruan në frymëzim për rezistencën e armatosur që pasoi.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="dokument" data-year="1999" data-zone="recak" data-title="masakra e recakut 15 janar" data-image="images/recaku-poster.svg" data-description="Me 15 janar 1999, në Reçak të Shtimes u vranë 45 shqiptarë, një ngjarje e dokumentuar nga OSBE-ja dhe e vlerësuar si një nga momentet më tragjike të luftës.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/recaku-poster.svg" class="w-100 object-fit-cover" style="height: 250px;" alt="Dokumentim i masakrës së Reçakut"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Dokument</span>
+                                    <span class="text-muted fs-7">1999</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Reçaku — 15 Janar 1999</h5>
+                                <p class="text-muted fs-7 mt-2">Më 15 janar 1999, në fshatin Reçak u vranë 45 civilë shqiptarë nga forcat serbe. Masakra e Reçakut shkaktoi reagim të fortë ndërkombëtar dhe u bë një nga ngjarjet që ndikuan në rritjen e presionit ndërkombëtar ndaj regjimit të Slobodan Miloševićit.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="deshmi" data-year="1999" data-zone="recak" data-title="deshmi e recakut dhe kujtesa civile" data-image="images/recaku-poster.svg" data-description="Dëshmi personale nga familjet dhe komunitetet e prekur nga masakra e Reçakut, duke ruajtur kujtesën e civilëve të vrarë.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/recaku-poster.svg" class="w-100 object-fit-cover" style="height: 250px;" alt="Dëshmi dhe kujtesë nga Reçaku"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Dëshmi</span>
+                                    <span class="text-muted fs-7">1999</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Dëshmia e Reçakut</h5>
+                                <p class="text-muted fs-7 mt-2">Pas Masakrës së Reçakut më 15 janar 1999, vëzhguesit ndërkombëtarë të misionit të OSBE-së dokumentuan ngjarjen dhe raportuan vrasjen e 45 civilëve shqiptarë. Dëshmitë dhe raportet ndërkombëtare tërhoqën vëmendjen e botës ndaj situatës në Kosovë.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="foto" data-year="1999" data-zone="kfor" data-title="kfor dhe clirimi i kosoves" data-image="images/kfor-nato.webp" data-description="Automjetet e blinduara të KFOR-it gjatë hyrjes në Kosovë, qershor 1999.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/kfor-nato.webp" class="w-100 object-fit-cover" style="height: 250px;" alt="KFOR në Kosovë"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Fotografi</span>
+                                    <span class="text-muted fs-7">1999</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">KFOR dhe Çlirimi i Kosovës — 12 qershor 1999</h5>
+                                <p class="text-muted fs-7 mt-2">Më 12 qershor 1999, forcat paqeruajtëse të NATO-s (KFOR) hynë në Kosovë pas përfundimit të luftës dhe fillimit të tërheqjes së forcave serbe. Hyrja e KFOR-it shënoi çlirimin e Kosovës dhe kthimin e refugjatëve në shtëpitë e tyre.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="foto" data-year="1998" data-zone="prishtina" data-title="represioni policor ndaj protestuesve prishtine" data-image="images/represioni-policor.jpg" data-description="Forcat policore serbe me automjete të blinduara përballë protestuesve paqësorë shqiptarë në Prishtinë, 1998.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/represioni-policor.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Represioni policor ndaj protestuesve"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Fotografi</span>
+                                    <span class="text-muted fs-7">1998</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Represioni Policor — Prishtinë 1998</h5>
+                                <p class="text-muted fs-7 mt-2">Kordonët e policisë serbe dhe automjetet e blinduara bllokuan rrugët e Prishtinës për të ndalur marshimet paqësore të studentëve dhe qytetarëve shqiptarë që kërkonin liri dhe të drejta të barabarta.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="dokument" data-year="1998" data-zone="dukagjin" data-title="epopeja e dukagjinit deqan gllogjan beteja" data-image="images/deqani.jpg" data-description="Epopeja e Dukagjinit — beteja e Gllogjanit më 24 mars 1998, ku ranë dëshmorë Him Haradinaj, Gazmend Mehmetaj dhe Agron Mehmetaj.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/deqani.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Peizazh i Dukagjinit"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Dokument</span>
+                                    <span class="text-muted fs-7">1998</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Epopeja e Dukagjinit 1998–1999</h5>
+                                <p class="text-muted fs-7 mt-2">Më 24 mars 1998, në Gllogjan të Deçanit u zhvillua beteja e njohur si Epopeja e Dukagjinit. Forcat serbe rrethuan fshatin dhe sulmuan zonën e familjes Haradinaj, por hasën në rezistencë të fortë nga luftëtarët e UÇK-së. Në këtë betejë ranë dëshmorë Him Haradinaj, Gazmend Mehmetaj dhe Agron Mehmetaj.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="deshmi" data-year="1999" data-zone="refugjatet" data-title="refugjatet dhe largimi i familjeve" data-image="images/drenica.jpg" data-description="Dëshmi nga refugjatët dhe familjet e larguara, të cilat pasqyrojnë dhimbjen dhe rrjedhën e popullsisë civile gjatë periudhës së luftës.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/drenica.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Pasojat e luftës — popullsia civile"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Dëshmi</span>
+                                    <span class="text-muted fs-7">1999</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Refugjatët dhe Largimi 1999</h5>
+                                <p class="text-muted fs-7 mt-2">Gjatë luftës në Kosovë, veçanërisht në periudhën mars–qershor 1999, qindra mijëra shqiptarë të Kosovës u detyruan të largoheshin nga shtëpitë e tyre si pasojë e dhunës dhe operacioneve ushtarake. Shumë prej tyre u strehuan në Shqipëri, Maqedoninë e Veriut dhe vende të tjera. Pas përfundimit të luftës, shumica e refugjatëve u kthyen në Kosovë.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="foto" data-year="1999" data-zone="prekaz" data-title="memoriali dhe kujtesa e luftes" data-image="images/prekazi.jpg" data-description="Kompleksi memorial i Prekazit — vend i përkujtimit dhe i kujtesës për familjen Jashari.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/prekazi.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Kompleksi memorial i Prekazit"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Fotografi</span>
+                                    <span class="text-muted fs-7">1999</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Memoriali dhe Kujtesa — Prekaz</h5>
+                                <p class="text-muted fs-7 mt-2">Pas luftës së Kosovës, në shumë qytete dhe fshatra u ngritën memoriale, varreza të dëshmorëve dhe përkujtimore për viktimat civile. Kulla e Jasharëve në Prekaz mbetet një nga vendet më të vizituara të kujtesës kombëtare.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="dokument" data-year="1999" data-zone="kfor" data-title="raportet e nderkombetareve dhe okb" data-image="images/raportet-okb.svg" data-description="Raportet e OKB-së dhe organizatave ndërkombëtare mbi gjendjen e Kosovës dhe pasojat e konfliktit.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/raportet-okb.svg" class="w-100 object-fit-cover" style="height: 250px;" alt="Dokumentim ndërkombëtar"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-dark fs-7">Dokument</span>
+                                    <span class="text-muted fs-7">1999</span>
+                                </div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Raportet e OKB-së 1998-1999</h5>
+                                <p class="text-muted fs-7 mt-2">Gjatë dhe pas Luftës së Kosovës, Organizata e Kombeve të Bashkuara (OKB) publikoi raporte dhe rezoluta që dokumentuan situatën humanitare, shkeljet e të drejtave të njeriut dhe zhvillimet në terren. Këto dokumente u përdorën për informimin e komunitetit ndërkombëtar.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MBI ARKIVIN -->
+<section id="about" class="py-5" style="background: var(--bg-dark);">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="section-badge" data-i18n="aboutKicker">Mbi arkivin</span>
+                <h2 class="fw-light display-5 mt-3 mb-4" data-i18n="aboutTitle">Një institucion i përkushtuar për ruajtjen e kujtesës së Kosovës</h2>
+                <p class="text-muted mb-3">
+                    Kosova Arkiv është një platformë e dedikuar për mbrojtjen, dokumentimin dhe publikimin e materialeve të rëndësishme historike për periudhën 1998-1999. Qëllimi i saj është të sigurojë një hapësirë të besueshme për ruajtjen e fotografive, dokumenteve, dëshmive dhe materialeve arkivore që ndihmojnë në kuptimin e historisë së Kosovës.
+                </p>
+                <p class="text-muted">
+                    Arkiva bashkon burime historike me një metodologji serioze të verifikimit, duke i mbajtur materialet të mbrojtura, të organizuara dhe të përdorshme për studime, publikim, edukim dhe kujtesë kombëtare.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="#kontribuho" class="btn btn-gold px-4 py-3 rounded-0 text-uppercase fw-bold" data-i18n="addMaterial">Shto material</a>
+                    <a href="#arkiva" class="btn btn-outline-light px-4 py-3 rounded-0 text-uppercase fw-bold" data-i18n="exploreArchive">Eksploro arkivën</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <figure class="card-custom p-0 overflow-hidden rounded-0 mb-4">
+                    <img src="images/fsk.jpg" class="w-100 object-fit-cover" style="height: 260px;" alt="Forca e Sigurisë së Kosovës">
+                    <figcaption class="p-3 text-muted fs-7"><strong class="text-gold" data-i18n="fskTitle">Kosova sot — FSK</strong> · <span data-i18n="fskText">Forca e Sigurisë së Kosovës, trashëgimtare e sakrificës së UÇK-së dhe garante e lirisë së fituar.</span></figcaption>
+                </figure>
+                <div class="row g-4">
+                    <div class="col-md-6"><div class="card-custom h-100 p-4 rounded-0"><div class="service-icon mb-3"><i class="fa-solid fa-archive"></i></div><h5 class="font-serif" style="color:var(--text-light)">Ruajtje e kujtesës</h5><p class="text-muted mb-0">Materialet ruhen në formë të organizuar dhe të kontrolluar për përdorim të besueshëm dhe publikim serioz.</p></div></div>
+                    <div class="col-md-6"><div class="card-custom h-100 p-4 rounded-0"><div class="service-icon mb-3"><i class="fa-solid fa-magnifying-glass"></i></div><h5 class="font-serif" style="color:var(--text-light)">Hulumtim</h5><p class="text-muted mb-0">Qasje e lehtë ndaj dokumenteve dhe pamjeve historike për studiues, gazetarë dhe publikun e gjerë.</p></div></div>
+                    <div class="col-md-6"><div class="card-custom h-100 p-4 rounded-0"><div class="service-icon mb-3"><i class="fa-solid fa-user-shield"></i></div><h5 class="font-serif" style="color:var(--text-light)">Mbrojtje e të dhënave</h5><p class="text-muted mb-0">Privatësia dhe integriteti i materialeve mbahen si parim themelor i arkivës.</p></div></div>
+                    <div class="col-md-6"><div class="card-custom h-100 p-4 rounded-0"><div class="service-icon mb-3"><i class="fa-solid fa-landmark"></i></div><h5 class="font-serif" style="color:var(--text-light)">Trashëgimia kombëtare</h5><p class="text-muted mb-0">Përkujtohen ngjarjet dhe personalitetet që formuan historinë e Kosovës në periudhën e luftës.</p></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- KONTRIBUTI -->
+<section id="kontribuho" class="py-5" style="background:var(--bg-mid)">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card-custom p-4 p-md-5 rounded-0 border border-warning border-opacity-25">
+                    <div class="text-center mb-4">
+                        <span class="text-gold text-uppercase tracking-widest fs-7" data-i18n="contribKicker">Pasuro Arkivën</span>
+                        <h3 class="fw-light display-6" style="color:var(--text-light)" data-i18n="contribTitle">Keni Dokumente ose Fotografi të Luftës?</h3>
+                        <p class="text-muted fs-7 mt-2" data-i18n="contribText">Na ndihmoni të ruajmë kujtesën kolektive. Dorëzoni materialet tuaja në mënyrë digjitale për t'u shqyrtuar nga hulumtuesit tanë.</p>
+                    </div>
+                    <form id="archiveForm" name="material-arkivi" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data">
+                        <input type="hidden" name="form-name" value="material-arkivi">
+                        <p class="d-none"><label>Mos e plotëso: <input name="bot-field"></label></p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fs-7 text-uppercase" for="fName" data-i18n="fName">Emri dhe Mbiemri</label>
+                                <input type="text" id="fName" name="emri" class="form-control rounded-0 py-3" required placeholder="Blerim Krasniqi">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fs-7 text-uppercase" for="fEmail" data-i18n="fEmail">Email Adresa</label>
+                                <input type="email" id="fEmail" name="email" class="form-control rounded-0 py-3" required placeholder="blerim@example.com">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fs-7 text-uppercase" for="fPhone" data-i18n="fPhone">Numri i Telefonit</label>
+                                <input type="tel" id="fPhone" name="telefoni" class="form-control rounded-0 py-3" placeholder="+383 4X XXX XXX">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fs-7 text-uppercase" for="fType" data-i18n="fType">Lloji i Materialit</label>
+                                <select id="fType" name="lloji" class="form-select rounded-0 py-3" required>
+                                    <option value="" data-i18n="fTypeChoose">Zgjidh llojin...</option>
+                                    <option value="foto" data-i18n="fTypePhoto">Fotografi Historike</option>
+                                    <option value="dokument" data-i18n="fTypeDoc">Dokument / Letër / Ditar</option>
+                                    <option value="video" data-i18n="fTypeVideo">Material Audio / Video</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fs-7 text-uppercase" for="fYear" data-i18n="fYear">Viti i Ngjarjes / Dokumentit</label>
+                                <input type="text" id="fYear" name="viti" class="form-control rounded-0 py-3" placeholder="p.sh. 1998 ose 1999">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fs-7 text-uppercase" for="fFile" data-i18n="fFile">Bashkëngjit Skedarin (opsionale)</label>
+                                <input type="file" id="fFile" name="skedari" class="form-control rounded-0 py-3" accept="image/*,.pdf,audio/*,video/*">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fs-7 text-uppercase" for="fDesc" data-i18n="fDesc">Përshkrimi i Materialit dhe Historia e Tij</label>
+                                <textarea id="fDesc" name="pershkrimi" class="form-control rounded-0" rows="4" required placeholder="Përshkruani se çfarë përmban materiali dhe vendndodhjen..."></textarea>
+                            </div>
+                            <div class="col-12 text-center mt-4">
+                                <button type="submit" class="btn btn-gold px-5 py-3 rounded-0 text-uppercase fw-bold w-100" data-i18n="fSubmit">Dërgo Materialin në Arkivë</button>
+                                <div class="auth-msg mt-3" id="archiveFormMsg" role="status" aria-live="polite"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- KONTAKTI -->
+<section id="kontakti" class="py-5" style="background:var(--bg-dark)">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="section-badge" data-i18n="contactKicker">Na kontaktoni</span>
+            <h2 class="fw-light display-6 mt-3" data-i18n="contactTitle">Kontakti i Arkivës</h2>
+            <p class="text-muted mx-auto" style="max-width:600px" data-i18n="contactText">Për pyetje, bashkëpunime ose dorëzim materialesh, na shkruani ose na telefononi.</p>
+        </div>
+        <div class="row g-4 justify-content-center contact-card">
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4 rounded-0 text-center">
+                    <div class="service-icon mb-3"><i class="fa-solid fa-phone"></i></div>
+                    <h5 class="font-serif" style="color:var(--text-light)" data-i18n="contactPhone">Telefoni</h5>
+                    <p class="mb-3"><a href="tel:+38345952443">+383 45 952 443</a></p>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <a href="tel:+38345952443" class="btn btn-outline-light btn-sm rounded-0"><i class="fa-solid fa-phone me-1"></i><span data-i18n="callNow">Thirr</span></a>
+                        <a href="https://wa.me/38345952443" target="_blank" rel="noopener" class="btn btn-gold btn-sm rounded-0"><i class="fa-brands fa-whatsapp me-1"></i>WhatsApp</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4 rounded-0 text-center">
+                    <div class="service-icon mb-3"><i class="fa-solid fa-envelope"></i></div>
+                    <h5 class="font-serif" style="color:var(--text-light)">Email</h5>
+                    <p class="mb-3"><a href="mailto:arkivkosova@gmail.com">arkivkosova@gmail.com</a></p>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <a href="mailto:arkivkosova@gmail.com" class="btn btn-gold btn-sm rounded-0"><i class="fa-solid fa-paper-plane me-1"></i><span data-i18n="writeEmail">Shkruaj Email</span></a>
+                        <button type="button" class="btn btn-outline-light btn-sm rounded-0" data-copy="arkivkosova@gmail.com"><i class="fa-regular fa-copy me-1"></i><span data-i18n="copy">Kopjo</span></button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4 rounded-0 text-center">
+                    <div class="service-icon mb-3"><i class="fa-solid fa-location-dot"></i></div>
+                    <h5 class="font-serif" style="color:var(--text-light)" data-i18n="contactPlace">Vendndodhja</h5>
+                    <p class="text-muted mb-1">Prishtinë, Kosovë</p>
+                    <p class="text-muted fs-7 mb-0"><span data-i18n="creator">Krijuesi</span>: Kadir Hovarda</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="py-4 border-top border-secondary border-opacity-25 text-center text-muted fs-7" style="background:#000">
+    <div class="container">
+        <p class="mb-2" style="color:var(--text-light)">&copy; 2026 Kosova Arkiv / Punoi Kadir Hovarda / <span data-i18n="rights">Të gjitha të drejtat e rezervuara për ruajtjen e trashëgimisë historike.</span></p>
+        <p class="mb-2 contact-card">
+            <a href="tel:+38345952443"><i class="fa-solid fa-phone me-1"></i>+383 45 952 443</a>
+            <span class="mx-2">•</span>
+            <a href="mailto:arkivkosova@gmail.com"><i class="fa-solid fa-envelope me-1"></i>arkivkosova@gmail.com</a>
+        </p>
+        <small class="text-gold tracking-widest"> Prishtinë • Tiranë</small>
+        <div class="mt-3"><a href="#top" class="btn btn-outline-light btn-sm rounded-0"><i class="fa-solid fa-arrow-up me-1"></i><span data-i18n="backTop">Kthehu lart</span></a></div>
+    </div>
+</footer>
+
+<!-- AUTH MODAL: KYÇJA / REGJISTRIMI -->
+<div class="modal fade" id="authModal" tabindex="-1" aria-labelledby="authModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-serif" id="authModalLabel" style="color:var(--text-light)">Kosova Arkiv</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs auth-tabs mb-4 border-0" role="tablist">
+                    <li class="nav-item"><button class="nav-link active text-uppercase fs-7 fw-bold" type="button" data-auth-tab="login" data-i18n="login">Kyçu</button></li>
+                    <li class="nav-item"><button class="nav-link text-uppercase fs-7 fw-bold" type="button" data-auth-tab="signup" data-i18n="signup">Regjistrohu</button></li>
+                </ul>
+
+                <form id="loginForm" data-auth-panel="login" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label fs-7 text-uppercase" for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" class="form-control rounded-0 py-2" required autocomplete="email">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fs-7 text-uppercase" for="loginPassword" data-i18n="password">Fjalëkalimi</label>
+                        <input type="password" id="loginPassword" class="form-control rounded-0 py-2" required autocomplete="current-password">
+                    </div>
+                    <div class="text-end mb-3"><button type="button" class="btn btn-link p-0 text-gold fs-7" data-auth-tab="recover" data-i18n="forgot">Keni harruar fjalëkalimin?</button></div>
+                    <button type="submit" class="btn btn-gold w-100 rounded-0 py-2 text-uppercase fw-bold" data-i18n="login">Kyçu</button>
+                </form>
+
+                <form id="signupForm" data-auth-panel="signup" class="d-none" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label fs-7 text-uppercase" for="signupName" data-i18n="fName">Emri dhe Mbiemri</label>
+                        <input type="text" id="signupName" class="form-control rounded-0 py-2" required autocomplete="name">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fs-7 text-uppercase" for="signupEmail">Email</label>
+                        <input type="email" id="signupEmail" class="form-control rounded-0 py-2" required autocomplete="email">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fs-7 text-uppercase" for="signupPassword" data-i18n="password">Fjalëkalimi</label>
+                        <input type="password" id="signupPassword" class="form-control rounded-0 py-2" required minlength="8" autocomplete="new-password">
+                        <div class="form-text text-muted fs-7" data-i18n="pwHint">Të paktën 8 karaktere.</div>
+                    </div>
+                    <button type="submit" class="btn btn-gold w-100 rounded-0 py-2 text-uppercase fw-bold" data-i18n="signupBtn">Krijo Llogarinë</button>
+                </form>
+
+                <form id="recoverForm" data-auth-panel="recover" class="d-none" novalidate>
+                    <p class="text-muted fs-7" data-i18n="recoverText">Shkruani email-in tuaj dhe do t'ju dërgojmë një link për të rivendosur fjalëkalimin.</p>
+                    <div class="mb-3">
+                        <label class="form-label fs-7 text-uppercase" for="recoverEmail">Email</label>
+                        <input type="email" id="recoverEmail" class="form-control rounded-0 py-2" required autocomplete="email">
+                    </div>
+                    <button type="submit" class="btn btn-gold w-100 rounded-0 py-2 text-uppercase fw-bold" data-i18n="recoverBtn">Dërgo Linkun</button>
+                    <div class="text-center mt-3"><button type="button" class="btn btn-link p-0 text-gold fs-7" data-auth-tab="login" data-i18n="backLogin">Kthehu te kyçja</button></div>
+                </form>
+
+                <form id="resetForm" data-auth-panel="reset" class="d-none" novalidate>
+                    <p class="text-muted fs-7" data-i18n="resetText">Vendosni fjalëkalimin e ri.</p>
+                    <div class="mb-3">
+                        <label class="form-label fs-7 text-uppercase" for="resetPassword" data-i18n="password">Fjalëkalimi</label>
+                        <input type="password" id="resetPassword" class="form-control rounded-0 py-2" required minlength="8" autocomplete="new-password">
+                    </div>
+                    <button type="submit" class="btn btn-gold w-100 rounded-0 py-2 text-uppercase fw-bold" data-i18n="resetBtn">Ruaj Fjalëkalimin</button>
+                </form>
+
+                <div class="auth-msg mt-3" id="authMsg" role="status" aria-live="polite"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div class="modal fade" id="archiveModal" tabindex="-1" aria-labelledby="archiveModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-serif" id="archiveModalLabel" style="color:var(--text-light)">Titulli</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <img id="modalImage" src="" alt="Preview archive item">
+                <div class="d-flex justify-content-between mb-3">
+                    <span id="modalCategory" class="badge bg-dark fs-7">Kategori</span>
+                    <span id="modalYear" class="text-muted fs-7">Viti</span>
+                </div>
+                <p id="modalDescription" class="text-muted mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal" data-i18n="close">Mbyll</button>
+                <a id="modalDocumentAction" class="btn btn-gold" href="#" target="_blank" download><span data-i18n="download">Shkarko / Shiko dokumentin</span></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    /* ================= TEMA: DARK / DAY ANTIK ================= */
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    function applyTheme(mode) {
+        document.body.classList.toggle('mode-light', mode === 'light');
+        document.body.classList.toggle('mode-dark', mode !== 'light');
+        themeIcon.className = mode === 'light' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        localStorage.setItem('ka-theme', mode);
+    }
+    themeToggle.addEventListener('click', () => {
+        applyTheme(document.body.classList.contains('mode-light') ? 'dark' : 'light');
+    });
+    applyTheme(localStorage.getItem('ka-theme') || 'dark');
+
+    /* ================= ARKIVA: FILTRA & FAQOSJA ================= */
+    const pageSize = 6;
+    let activeFilter = 'all';
+    let currentPage = 1;
+
+    function getSelectedSidebarFilters() {
+        return {
+            year: document.getElementById('sidebarYearSelect') ? document.getElementById('sidebarYearSelect').value : 'all',
+            zone: document.getElementById('zoneSelect') ? document.getElementById('zoneSelect').value : 'all',
+            type: document.getElementById('typeSelect') ? document.getElementById('typeSelect').value : 'all'
+        };
+    }
+
+    function getVisibleCards() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const category = document.getElementById('categorySelect').value;
+        const year = document.getElementById('yearSelect').value;
+        const sidebar = getSelectedSidebarFilters();
+        const cards = Array.from(document.querySelectorAll('.archive-card'));
+        return cards.filter(card => {
+            const title = (card.getAttribute('data-title') || '').toLowerCase();
+            const cat = card.getAttribute('data-category');
+            const yr = card.getAttribute('data-year');
+            const zone = (card.getAttribute('data-zone') || '').toLowerCase();
+            const matchesFilter = activeFilter === 'all' || cat === activeFilter;
+            const matchesQuery = query === '' || title.includes(query);
+            const matchesCat = (category === 'all' || cat === category) && (sidebar.type === 'all' || cat === sidebar.type);
+            const matchesYear = (year === 'all' || yr === year) && (sidebar.year === 'all' || yr === sidebar.year);
+            const matchesZone = sidebar.zone === 'all' || zone === sidebar.zone;
+            return matchesFilter && matchesQuery && matchesCat && matchesYear && matchesZone;
+        });
+    }
+
+    function updatePagination(visibleCards) {
+        const totalPages = Math.max(1, Math.ceil(visibleCards.length / pageSize));
+        currentPage = Math.min(currentPage, totalPages);
+        document.getElementById('pageIndicator').textContent = `Faqe ${currentPage}/${totalPages}`;
+        document.getElementById('resultCount').textContent = visibleCards.length;
+        document.getElementById('prevPage').disabled = currentPage === 1;
+        document.getElementById('nextPage').disabled = currentPage === totalPages;
+    }
+
+    function renderCatalog() {
+        const cards = document.querySelectorAll('.archive-card');
+        const visibleCards = getVisibleCards();
+        const start = (currentPage - 1) * pageSize;
+        const end = start + pageSize;
+        cards.forEach(card => card.style.display = 'none');
+        visibleCards.slice(start, end).forEach(card => card.style.display = 'block');
+        updatePagination(visibleCards);
+    }
+
+    function filterArchive() { currentPage = 1; renderCatalog(); }
+
+    function openArchiveModal(item) {
+        const modal = new bootstrap.Modal(document.getElementById('archiveModal'));
+        const categoryLabel = item.category === 'foto' ? 'Fotografi' : item.category === 'dokument' ? 'Dokument' : 'Dëshmi';
+        const fileName = (item.title || 'archive-document').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        document.getElementById('archiveModalLabel').textContent = item.title || 'Arkiv item';
+        document.getElementById('modalCategory').textContent = categoryLabel;
+        document.getElementById('modalYear').textContent = `Viti ${item.year || ''}`;
+        document.getElementById('modalDescription').textContent = item.description || '';
+        document.getElementById('modalImage').src = item.image || '';
+        const documentAction = document.getElementById('modalDocumentAction');
+        documentAction.href = item.image || '#';
+        documentAction.download = `${fileName || 'archive-document'}.png`;
+        modal.show();
+    }
+
+    document.querySelectorAll('.catalog-filter').forEach(button => {
+        button.addEventListener('click', () => {
+            activeFilter = button.dataset.filter;
+            currentPage = 1;
+            document.querySelectorAll('.catalog-filter').forEach(el => el.classList.toggle('active', el === button));
+            renderCatalog();
+        });
+    });
+
+    document.querySelectorAll('button[data-title][data-category][data-image]').forEach(button => {
+        button.addEventListener('click', () => {
+            openArchiveModal({
+                title: button.dataset.title, category: button.dataset.category,
+                year: button.dataset.year, image: button.dataset.image, description: button.dataset.description
+            });
+        });
+    });
+
+    ['searchInput','categorySelect','yearSelect','sidebarYearSelect','zoneSelect','typeSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', filterArchive);
+    });
+    document.getElementById('applySidebarFilters').addEventListener('click', filterArchive);
+    document.getElementById('prevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage -= 1; renderCatalog(); } });
+    document.getElementById('nextPage').addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(getVisibleCards().length / pageSize));
+        if (currentPage < totalPages) { currentPage += 1; renderCatalog(); }
+    });
+    document.querySelectorAll('.archive-card').forEach(card => {
+        card.addEventListener('click', () => {
+            openArchiveModal({
+                title: card.getAttribute('data-title'), category: card.getAttribute('data-category'),
+                year: card.getAttribute('data-year'),
+                image: card.getAttribute('data-image') || card.querySelector('img')?.src || '',
+                description: card.getAttribute('data-description') || ''
+            });
+        });
+    });
+
+    function handleArchiveSubmit(e) {
+        e.preventDefault();
+        alert('Faleminderit! Materiali juaj u dërgua me sukses në arkivë për verifikim nga stafi ynë historian.');
+        e.target.reset();
+    }
+
+    /* ================= HARTA E PËRMIRËSUAR ================= */
+    function initializeArchiveMap() {
+        if (typeof L === 'undefined' || !document.getElementById('archiveMap')) return;
+
+        const locations = [
+            { name: 'Prekaz', coords: [42.7528, 20.8567], year: '1998', type: 'Fotografi dhe dokumente', text: 'Prekazi lidhet me familjen Jashari dhe qëndresën e marsit 1998, një nga kapitujt qendrorë të historisë së UÇK-së.', link: '#galeria' },
+            { name: 'Reçak', coords: [42.4554, 20.8311], year: '1999', type: 'Dokumente dhe dëshmi', text: 'Reçaku lidhet me masakrën e 15 janarit 1999 dhe me dokumentimin ndërkombëtar të 45 viktimave civile.', link: '#featured' },
+            { name: 'Drenicë', coords: [42.6500, 20.8500], year: '1998', type: 'Fotografi historike', text: 'Drenica ishte një nga bazat kryesore të organizimit të rezistencës së UÇK-së dhe e betejave të vitit 1998.', link: '#galeria' },
+            { name: 'Prishtinë', coords: [42.6629, 21.1655], year: '1999', type: 'Raporte dhe dëshmi', text: 'Prishtina ruan dokumente për protestat, represionin, largimin e popullsisë dhe ditët e para pas hyrjes së KFOR-it.', link: '#galeria' },
+            { name: 'Gjakovë', coords: [42.3803, 20.4308], year: '1999', type: 'Dëshmi civile', text: 'Gjakova lidhet me dëshmitë e familjeve civile dhe me kujtesën e Mejës dhe të fshatrave të goditura në rrethinë.', link: '#galeria' },
+            { name: 'Prizren', coords: [42.2153, 20.7415], year: '1999', type: 'Fotografi dhe dëshmi', text: 'Prizreni dokumenton jetën e qytetit gjatë luftës, refugjatët dhe pritjen e çlirimit në qershor 1999.', link: '#galeria' },
+            { name: 'Pejë', coords: [42.6591, 20.2883], year: '1999', type: 'Dokumente arkivore', text: 'Peja ishte pjesë e hapësirës së Dukagjinit dhe ruan dëshmi për familjet, zhvendosjet dhe pasojat e ofensivave.', link: '#galeria' },
+            { name: 'Podujevë', coords: [42.9106, 21.1931], year: '1999', type: 'Dëshmi dhe fotografi', text: 'Podujeva lidhet me dëshmitë e civilëve, familjeve të vrara dhe të dëbuarve gjatë ofensivave në Llap.', link: '#galeria' },
+            { name: 'Gjilan', coords: [42.4635, 21.4694], year: '1999', type: 'Dokumente dhe dëshmi', text: 'Gjilani dhe Anamorava ruajnë historitë e komuniteteve civile, të mobilizimit dhe të kthimit pas luftës.', link: '#galeria' },
+            { name: 'Ferizaj', coords: [42.3702, 21.1553], year: '1999', type: 'Fotografi dhe dokumente', text: 'Ferizaj ishte një pikë e rëndësishme e lëvizjes së familjeve, refugjatëve dhe materialeve të luftës drejt jugut.', link: '#galeria' },
+            { name: 'Mitrovicë', coords: [42.8914, 20.8660], year: '1999', type: 'Dokumente dhe dëshmi', text: 'Mitrovica ruan historinë e komuniteteve të qytetit, të urës mbi Ibër dhe të ndarjeve që u thelluan pas luftës.', link: '#galeria' },
+            { name: 'Vushtrri', coords: [42.8231, 20.9675], year: '1999', type: 'Dëshmi civile', text: 'Vushtrria lidhet me dëshmitë e Studimes dhe të familjeve civile të prekura nga krimet e luftës.', link: '#galeria' },
+            { name: 'Skenderaj', coords: [42.7467, 20.7890], year: '1998', type: 'Fotografi dhe dokumente', text: 'Skenderaj ishte qendër e rëndësishme e Drenicës dhe lidhet me rrjetin e rezistencës përreth Prekazit.', link: '#galeria' },
+            { name: 'Suharekë', coords: [42.3586, 20.8250], year: '1999', type: 'Dëshmi dhe fotografi', text: 'Suhareka ruan dëshmi për masakrën e marsit 1999 dhe për familjet e prekura në qytet e rrethinë.', link: '#galeria' },
+            { name: 'Rahovec', coords: [42.3994, 20.6547], year: '1998', type: 'Dokumente arkivore', text: 'Rahoveci lidhet me ofensivat e vitit 1998 dhe me dëshmitë e Krushës së Madhe dhe fshatrave përreth.', link: '#galeria' },
+            { name: 'Malishevë', coords: [42.5300, 20.7450], year: '1998', type: 'Fotografi dhe dëshmi', text: 'Malisheva ishte pjesë e zonave të organizimit të UÇK-së dhe e rrugëve të rezistencës në qendër të Kosovës.', link: '#galeria' },
+            { name: 'Lipjan', coords: [42.5217, 21.1258], year: '1999', type: 'Dëshmi civile', text: 'Lipjani ruan histori të familjeve civile, të vendbanimeve të dëmtuara dhe të kthimit pas përfundimit të luftës.', link: '#galeria' },
+            { name: 'Shtime', coords: [42.4331, 21.0397], year: '1999', type: 'Dokumente dhe dëshmi', text: 'Shtimja është komuna ku ndodhet Reçaku dhe lidhet drejtpërdrejt me dokumentimin e ngjarjeve të janarit 1999.', link: '#featured' },
+            { name: 'Klinë', coords: [42.6217, 20.5778], year: '1999', type: 'Fotografi historike', text: 'Klina lidhet me dëshmitë e Kralanit dhe me pasojat e ofensivave në zonën e Dukagjinit.', link: '#galeria' },
+            { name: 'Deçan', coords: [42.5402, 20.2881], year: '1999', type: 'Dëshmi dhe fotografi', text: 'Deçani ishte pjesë e zonës së Dukagjinit, e lidhur me komandën e Ramush Haradinajt dhe me betejat e UÇK-së në perëndim.', link: '#galeria' },
+            { name: 'Istog', coords: [42.7808, 20.4875], year: '1999', type: 'Dokumente arkivore', text: 'Istogu ruan dëshmi për jetën civile, zhvendosjet dhe fshatrat e prekura në skajin verior të Dukagjinit.', link: '#galeria' },
+            { name: 'Viti', coords: [42.3214, 21.3583], year: '1999', type: 'Dëshmi civile', text: 'Vitia përfaqëson historitë e Anamoravës, familjeve civile dhe lëvizjeve të popullsisë gjatë vitit 1999.', link: '#galeria' },
+            { name: 'Kamenicë', coords: [42.5781, 21.5803], year: '1999', type: 'Dokumente dhe dëshmi', text: 'Kamenica ruan kujtesën e komuniteteve në lindje dhe të familjeve që jetuan pasigurinë e periudhës së luftës.', link: '#galeria' },
+            { name: 'Kaçanik', coords: [42.2319, 21.2594], year: '1999', type: 'Fotografi dhe dokumente', text: 'Kaçaniku lidhet me korridoret e lëvizjes, mbrojtjen e popullsisë dhe ditët e çlirimit në jug të Kosovës.', link: '#galeria' },
+            { name: 'Dragash', coords: [42.0625, 20.6536], year: '1999', type: 'Dëshmi dhe fotografi', text: 'Dragashi ruan historitë e komuniteteve malore dhe të familjeve që përjetuan luftën në jugperëndim.', link: '#galeria' },
+            { name: 'Fushë Kosovë', coords: [42.6639, 21.0961], year: '1999', type: 'Dokumente arkivore', text: 'Fushë Kosova lidhet me dëshmitë e dëbimeve, trenave të refugjatëve dhe kthimit të popullsisë pas çlirimit.', link: '#galeria' },
+            { name: 'Obiliq', coords: [42.6869, 21.0700], year: '1999', type: 'Dëshmi civile', text: 'Obiliqi ruan historitë e familjeve pranë Prishtinës dhe të komuniteteve të prekura nga lufta dhe pasojat e saj.', link: '#galeria' },
+            { name: 'Shtërpcë', coords: [42.2394, 21.0272], year: '1999', type: 'Dokumente dhe dëshmi', text: 'Shtërpca përfaqëson historitë e komuniteteve të ndryshme dhe të jetës civile në jug të Kosovës.', link: '#galeria' }
+        ];
+
+        const map = L.map('archiveMap', { scrollWheelZoom: false, zoomControl: false }).setView([42.55, 20.85], 9);
+        L.control.zoom({ position: 'topright' }).addTo(map);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 17
+        }).addTo(map);
+
+        const panel = document.getElementById('mapPanel');
+        const markers = [];
+
+        function makeIcon(location) {
+            return L.divIcon({
+                className: '',
+                html: `<div class="archive-marker ${location.year === '1999' ? 'marker-1999' : ''}"></div>`,
+                iconSize: [18, 18], iconAnchor: [9, 9]
+            });
+        }
+
+        function showLocation(location, marker) {
+            panel.innerHTML = `
+                <span class="map-kicker">Pikë arkivore</span>
+                <h3>${location.name}</h3>
+                <p>${location.text}</p>
+                <div class="map-meta">
+                    <span><strong>Viti</strong><span>${location.year}</span></span>
+                    <span><strong>Materiali</strong><span>${location.type}</span></span>
+                </div>
+                <a class="btn btn-gold rounded-0 mt-4 px-4 py-2 text-uppercase fw-bold fs-7" href="${location.link}">Hap materialet</a>
+            `;
+            markers.forEach(m => m.getElement()?.classList.remove('active-marker'));
+            if (marker) marker.getElement()?.classList.add('active-marker');
+        }
+
+        locations.forEach(location => {
+            const marker = L.marker(location.coords, { icon: makeIcon(location) }).addTo(map);
+            marker.bindPopup(`<b>${location.name}</b><br>${location.year} · ${location.type}`);
+            marker.bindTooltip(location.name, { direction: 'top', opacity: 0.95, className: 'archive-tooltip', offset: [0, -10] });
+            marker.on('click', () => showLocation(location, marker));
+            marker.locationYear = location.year;
+            markers.push(marker);
+        });
+
+        // Filtri i hartës sipas vitit
+        document.querySelectorAll('[data-year-filter]').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('[data-year-filter]').forEach(el => el.classList.toggle('active', el === button));
+                const filter = button.dataset.yearFilter;
+                markers.forEach(marker => {
+                    const visible = filter === 'all' || marker.locationYear === filter;
+                    if (visible) { if (!map.hasLayer(marker)) marker.addTo(map); }
+                    else if (map.hasLayer(marker)) map.removeLayer(marker);
+                });
+                const panelDefault = `
+                    <span class="map-kicker">Zgjidh një pikë në hartë</span>
+                    <h3>Harta e kujtesës</h3>
+                    <p>Kliko mbi një shënues për të hapur përmbledhjen historike të asaj zone.</p>
+                    <div class="map-meta">
+                        <span><strong>Zona të arkivuara</strong><strong>${locations.length}</strong></span>
+                        <span><strong>Periudha</strong><span>1998–1999</span></span>
+                        <span><strong>Materiale</strong><span>Foto, dokumente, dëshmi</span></span>
+                    </div>
+                    <div class="map-controls">
+                        <button type="button" data-year-filter="all">Të gjitha</button>
+                        <button type="button" data-year-filter="1998">1998</button>
+                        <button type="button" data-year-filter="1999">1999</button>
+                    </div>`;
+
+            });
+        });
+
+        map.fitBounds(L.latLngBounds(locations.map(location => location.coords)), { padding: [24, 24] });
+        document.getElementById('mapLocationCount').textContent = locations.length;
+        showLocation(locations[0], markers[0]);
+        window.setTimeout(() => map.invalidateSize(), 200);
+    }
+
+    initializeArchiveMap();
+    renderCatalog();
+</script>
+
+<script>
+    document.getElementById('searchBtn').addEventListener('click', () => { filterArchive(); document.getElementById('galeria').scrollIntoView(); });
+    const anthem = document.getElementById('anthemAudio'), anthemBtn = document.getElementById('anthemToggle');
+    anthemBtn.addEventListener('click', () => { anthem.paused ? anthem.play() : anthem.pause(); });
+    anthem.addEventListener('play', () => { anthemBtn.setAttribute('aria-pressed','true'); document.getElementById('anthemIcon').className = 'fa-solid fa-pause'; });
+    anthem.addEventListener('pause', () => { anthemBtn.setAttribute('aria-pressed','false'); document.getElementById('anthemIcon').className = 'fa-solid fa-play'; });
+    document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => navigator.clipboard.writeText(b.dataset.copy).then(() => b.classList.add('active'))));
+    document.querySelectorAll('[data-lang]').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === (localStorage.getItem('language') || 'sq'));
+        b.addEventListener('click', () => { localStorage.setItem('language', b.dataset.lang); document.querySelectorAll('[data-lang]').forEach(x => x.classList.toggle('active', x === b)); });
+    });
+    const archiveForm = document.getElementById('archiveForm');
+    archiveForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        const msg = document.getElementById('archiveFormMsg');
+        try {
+            const r = await fetch('/', { method: 'POST', body: new FormData(archiveForm) });
+            if (!r.ok) throw new Error();
+            msg.className = 'auth-msg mt-3 success'; msg.textContent = 'Faleminderit! Materiali u dërgua për verifikim.'; archiveForm.reset();
+        } catch { msg.className = 'auth-msg mt-3 error'; msg.textContent = 'Dërgimi dështoi. Provoni përsëri.'; }
+    });
+</script>
+<script type="module">
+    import { login, signup, logout, getUser, requestPasswordRecovery, updateUser, handleAuthCallback, AuthError } from 'https://esm.sh/@netlify/identity@2';
+    const modal = new bootstrap.Modal(document.getElementById('authModal'));
+    const msg = document.getElementById('authMsg');
+    const show = (text, ok) => { msg.className = 'auth-msg mt-3 ' + (ok ? 'success' : 'error'); msg.textContent = text; };
+    const tab = name => {
+        document.querySelectorAll('[data-auth-panel]').forEach(f => f.classList.toggle('d-none', f.dataset.authPanel !== name));
+        document.querySelectorAll('.auth-tabs [data-auth-tab]').forEach(t => t.classList.toggle('active', t.dataset.authTab === name));
+        msg.textContent = '';
+    };
+    const render = user => {
+        document.getElementById('authGuest').classList.toggle('d-none', !!user);
+        document.getElementById('authUser').classList.toggle('d-none', !user);
+        document.getElementById('authUser').classList.toggle('d-flex', !!user);
+        if (user) document.getElementById('authUserName').textContent = user.name || user.email;
+    };
+    const err = e => show(e instanceof AuthError && e.status === 401 ? 'Email ose fjalëkalim i gabuar.' : (e.message || 'Gabim.'));
+    document.querySelectorAll('[data-auth-open]').forEach(b => b.addEventListener('click', () => { tab(b.dataset.authOpen); modal.show(); }));
+    document.querySelectorAll('[data-auth-tab]').forEach(b => b.addEventListener('click', () => tab(b.dataset.authTab)));
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        try { render(await login(loginEmail.value, loginPassword.value)); modal.hide(); } catch (x) { err(x); }
+    });
+    document.getElementById('signupForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (signupPassword.value.length < 8) return show('Fjalëkalimi duhet të ketë të paktën 8 karaktere.');
+        try {
+            const u = await signup(signupEmail.value, signupPassword.value, { full_name: signupName.value });
+            if (u.emailVerified) { render(u); modal.hide(); } else show('Kontrolloni email-in për të konfirmuar llogarinë.', true);
+        } catch (x) { err(x); }
+    });
+    document.getElementById('recoverForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        try { await requestPasswordRecovery(recoverEmail.value); show('Linku u dërgua në email.', true); } catch (x) { err(x); }
+    });
+    document.getElementById('resetForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        try { await updateUser({ password: resetPassword.value }); show('Fjalëkalimi u ruajt.', true); } catch (x) { err(x); }
+    });
+    document.getElementById('logoutBtn').addEventListener('click', async () => { await logout(); render(null); });
+    try {
+        const r = await handleAuthCallback();
+        if (r?.type === 'recovery') { tab('reset'); modal.show(); }
+    } catch (x) {}
+    render(await getUser());
+</script>
+
+</body>
+</html>
