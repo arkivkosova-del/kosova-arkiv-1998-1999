@@ -257,6 +257,8 @@
     body.mode-light .archive-card img { filter: sepia(0.45) contrast(0.98); }
     .archive-card:hover img { filter: sepia(0.05) contrast(1.05); transform: scale(1.03); }
     .archive-card .img-wrap { overflow: hidden; }
+    .archive-card iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+    #modalMedia iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; }
     .form-control, .form-select {
         background-color: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-light);
     }
@@ -598,6 +600,7 @@
             <button class="catalog-filter" data-filter="foto" type="button" data-i18n="cat_foto">Fotografi</button>
             <button class="catalog-filter" data-filter="dokument" type="button" data-i18n="cat_dokument">Dokumente</button>
             <button class="catalog-filter" data-filter="deshmi" type="button" data-i18n="cat_deshmi">Dëshmi</button>
+            <button class="catalog-filter" data-filter="video" type="button">Video</button>
         </div>
 
         <div class="row g-4 mt-2">
@@ -632,6 +635,7 @@
                             <option value="foto">Fotografi</option>
                             <option value="dokument">Dokumente</option>
                             <option value="deshmi">Dëshmi</option>
+                            <option value="video">Video</option>
                         </select>
                     </div>
                     <button type="button" id="applySidebarFilters" class="btn btn-gold w-100 rounded-0 py-3 text-uppercase fw-bold" data-i18n="filterBtn">Filtro</button>
@@ -832,6 +836,72 @@
                         </div>
                     </div>
 
+                    <div class="col-md-6 archive-card" data-category="video" data-year="1999" data-zone="kfor" data-title="Material video 1 — Lufta në Kosovë" data-video="https://www.youtube.com/embed/fpol2Mb1vx0?playlist=fpol2Mb1vx0&list=PLGTwNkKgWJeFF2VyWEq63s5isVxs3Pbo7" data-image="https://i.ytimg.com/vi/fpol2Mb1vx0/hqdefault.jpg" data-description="Material video nga arkivi i YouTube, pjesë e përmbledhjes dokumentare për Luftën e Kosovës.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="https://i.ytimg.com/vi/fpol2Mb1vx0/hqdefault.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Material video për Kosovën"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2"><span class="badge bg-dark fs-7">Video</span><span class="text-muted fs-7">1998–1999</span></div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Material video 1 — Lufta në Kosovë</h5>
+                                <p class="text-muted fs-7 mt-2">Dokumentim audioviziv nga lista e përmbledhur për Luftën e Kosovës.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="video" data-year="1999" data-zone="kfor" data-title="Material video 2 — Dokumentar" data-video="https://www.youtube.com/embed/PV0WDAHVMCo?list=PLGTwNkKgWJeFF2VyWEq63s5isVxs3Pbo7&index=2" data-image="https://i.ytimg.com/vi/PV0WDAHVMCo/hqdefault.jpg" data-description="Material video dokumentar nga playlist-i i përmbledhur për Kosovën.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="https://i.ytimg.com/vi/PV0WDAHVMCo/hqdefault.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Dokumentar për Kosovën"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2"><span class="badge bg-dark fs-7">Video</span><span class="text-muted fs-7">1998–1999</span></div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Material video 2 — Dokumentar</h5>
+                                <p class="text-muted fs-7 mt-2">Pjesë dokumentare nga përmbledhja audiovizive për Luftën e Kosovës.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="video" data-year="1999" data-zone="kfor" data-title="Material video 3 — Dokumentar" data-video="https://www.youtube.com/embed/DPtHdYodxVM?list=PLGTwNkKgWJeFF2VyWEq63s5isVxs3Pbo7&index=3" data-image="https://i.ytimg.com/vi/DPtHdYodxVM/hqdefault.jpg" data-description="Material video dokumentar nga playlist-i i përmbledhur për Kosovën.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="https://i.ytimg.com/vi/DPtHdYodxVM/hqdefault.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Dokumentar për Kosovën"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2"><span class="badge bg-dark fs-7">Video</span><span class="text-muted fs-7">1998–1999</span></div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Material video 3 — Dokumentar</h5>
+                                <p class="text-muted fs-7 mt-2">Pjesë dokumentare nga përmbledhja audiovizive për Luftën e Kosovës.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="video" data-year="1999" data-zone="kfor" data-title="Material video 4 — Dokumentar" data-video="https://www.youtube.com/embed/ydFMtRA-FQ0?list=PLGTwNkKgWJeFF2VyWEq63s5isVxs3Pbo7&index=7" data-image="https://i.ytimg.com/vi/ydFMtRA-FQ0/hqdefault.jpg" data-description="Material video dokumentar nga playlist-i i përmbledhur për Kosovën.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="https://i.ytimg.com/vi/ydFMtRA-FQ0/hqdefault.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Dokumentar për Kosovën"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2"><span class="badge bg-dark fs-7">Video</span><span class="text-muted fs-7">1998–1999</span></div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Material video 4 — Dokumentar</h5>
+                                <p class="text-muted fs-7 mt-2">Pjesë dokumentare nga përmbledhja audiovizive për Luftën e Kosovës.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="video" data-year="1999" data-zone="kfor" data-title="Material video 5 — Dokumentar" data-video="https://www.youtube.com/embed/kIn61uvqBNs?list=PLGTwNkKgWJeFF2VyWEq63s5isVxs3Pbo7&index=8" data-image="https://i.ytimg.com/vi/kIn61uvqBNs/hqdefault.jpg" data-description="Material video dokumentar nga playlist-i i përmbledhur për Kosovën.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="https://i.ytimg.com/vi/kIn61uvqBNs/hqdefault.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Dokumentar për Kosovën"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2"><span class="badge bg-dark fs-7">Video</span><span class="text-muted fs-7">1998–1999</span></div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Material video 5 — Dokumentar</h5>
+                                <p class="text-muted fs-7 mt-2">Pjesë dokumentare nga përmbledhja audiovizive për Luftën e Kosovës.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 archive-card" data-category="video" data-year="1999" data-zone="kfor" data-title="Material video 6 — Dokumentar" data-video="https://www.youtube.com/embed/dOy3yeEQr-M" data-image="https://i.ytimg.com/vi/dOy3yeEQr-M/hqdefault.jpg" data-description="Material video dokumentar i lidhur me Luftën e Kosovës.">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="https://i.ytimg.com/vi/dOy3yeEQr-M/hqdefault.jpg" class="w-100 object-fit-cover" style="height: 250px;" alt="Dokumentar për Kosovën"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2"><span class="badge bg-dark fs-7">Video</span><span class="text-muted fs-7">1998–1999</span></div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Material video 6 — Dokumentar</h5>
+                                <p class="text-muted fs-7 mt-2">Dokumentim audioviziv i lidhur me Luftën dhe kujtesën e Kosovës.</p>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -883,9 +953,12 @@
                         <h3 class="fw-light display-6" style="color:var(--text-light)" data-i18n="contribTitle">Keni Dokumente ose Fotografi të Luftës?</h3>
                         <p class="text-muted fs-7 mt-2" data-i18n="contribText">Na ndihmoni të ruajmë kujtesën kolektive. Dorëzoni materialet tuaja në mënyrë digjitale për t'u shqyrtuar nga hulumtuesit tanë.</p>
                     </div>
-                    <form id="archiveForm" name="material-arkivi" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data">
-                        <input type="hidden" name="form-name" value="material-arkivi">
-                        <p class="d-none"><label>Mos e plotëso: <input name="bot-field"></label></p>
+                    <form id="archiveForm" name="material-arkivi" action="https://formsubmit.co/arkivkosova@gmail.com" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="_subject" value="Material i ri për Arkivin e Kosovës">
+                        <input type="hidden" name="_template" value="table">
+                        <input type="hidden" name="_captcha" value="false">
+                        <input type="hidden" id="archiveNext" name="_next" value="">
+                        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label fs-7 text-uppercase" for="fName" data-i18n="fName">Emri dhe Mbiemri</label>
@@ -1067,7 +1140,7 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <img id="modalImage" src="" alt="Preview archive item">
+                <div id="modalMedia"><img id="modalImage" src="" alt="Preview archive item"></div>
                 <div class="d-flex justify-content-between mb-3">
                     <span id="modalCategory" class="badge bg-dark fs-7">Kategori</span>
                     <span id="modalYear" class="text-muted fs-7">Viti</span>
@@ -1155,16 +1228,27 @@
 
     function openArchiveModal(item) {
         const modal = new bootstrap.Modal(document.getElementById('archiveModal'));
-        const categoryLabel = item.category === 'foto' ? 'Fotografi' : item.category === 'dokument' ? 'Dokument' : 'Dëshmi';
+        const categoryLabels = { foto: 'Fotografi', dokument: 'Dokument', deshmi: 'Dëshmi', video: 'Video' };
+        const categoryLabel = categoryLabels[item.category] || 'Dëshmi';
         const fileName = (item.title || 'archive-document').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         document.getElementById('archiveModalLabel').textContent = item.title || 'Arkiv item';
         document.getElementById('modalCategory').textContent = categoryLabel;
         document.getElementById('modalYear').textContent = `Viti ${item.year || ''}`;
         document.getElementById('modalDescription').textContent = item.description || '';
-        document.getElementById('modalImage').src = item.image || '';
         const documentAction = document.getElementById('modalDocumentAction');
-        documentAction.href = item.image || '#';
-        documentAction.download = `${fileName || 'archive-document'}.png`;
+        const modalMedia = document.getElementById('modalMedia');
+        if (item.category === 'video' && item.video) {
+            const videoId = item.video.match(/embed\/([^?]+)/)?.[1] || '';
+            modalMedia.innerHTML = `<iframe src="${item.video}" title="${item.title || 'Video dokumentare'}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+            documentAction.href = videoId ? `https://www.youtube.com/watch?v=${videoId}` : '#';
+            documentAction.removeAttribute('download');
+            documentAction.innerHTML = '<span>Shiko në YouTube</span>';
+        } else {
+            modalMedia.innerHTML = `<img id="modalImage" src="${item.image || ''}" alt="Preview archive item">`;
+            documentAction.href = item.image || '#';
+            documentAction.setAttribute('download', `${fileName || 'archive-document'}.png`);
+            documentAction.innerHTML = '<span data-i18n="download">Shkarko / Shiko dokumentin</span>';
+        }
         modal.show();
     }
 
@@ -1202,9 +1286,13 @@
                 title: card.getAttribute('data-title'), category: card.getAttribute('data-category'),
                 year: card.getAttribute('data-year'),
                 image: card.getAttribute('data-image') || card.querySelector('img')?.src || '',
+                video: card.getAttribute('data-video') || '',
                 description: card.getAttribute('data-description') || ''
             });
         });
+    });
+    document.getElementById('archiveModal').addEventListener('hidden.bs.modal', () => {
+        document.getElementById('modalMedia').innerHTML = '<img id="modalImage" src="" alt="Preview archive item">';
     });
 
     function handleArchiveSubmit(e) {
@@ -1339,19 +1427,10 @@
         b.classList.toggle('active', b.dataset.lang === (localStorage.getItem('language') || 'sq'));
         b.addEventListener('click', () => { localStorage.setItem('language', b.dataset.lang); document.querySelectorAll('[data-lang]').forEach(x => x.classList.toggle('active', x === b)); });
     });
-    const archiveForm = document.getElementById('archiveForm');
-    archiveForm.addEventListener('submit', async e => {
-        e.preventDefault();
-        const msg = document.getElementById('archiveFormMsg');
-        try {
-            const r = await fetch('/', { method: 'POST', body: new FormData(archiveForm) });
-            if (!r.ok) throw new Error();
-            msg.className = 'auth-msg mt-3 success'; msg.textContent = 'Faleminderit! Materiali u dërgua për verifikim.'; archiveForm.reset();
-        } catch { msg.className = 'auth-msg mt-3 error'; msg.textContent = 'Dërgimi dështoi. Provoni përsëri.'; }
-    });
+    document.getElementById('archiveNext').value =
+        `${window.location.origin}${window.location.pathname}?submitted=1#kontribuho`;
 </script>
-<script type="module">
-    import { login, signup, logout, getUser, requestPasswordRecovery, updateUser, handleAuthCallback, AuthError } from 'https://esm.sh/@netlify/identity@2';
+<script>
     const modal = new bootstrap.Modal(document.getElementById('authModal'));
     const msg = document.getElementById('authMsg');
     const show = (text, ok) => { msg.className = 'auth-msg mt-3 ' + (ok ? 'success' : 'error'); msg.textContent = text; };
@@ -1366,35 +1445,63 @@
         document.getElementById('authUser').classList.toggle('d-flex', !!user);
         if (user) document.getElementById('authUserName').textContent = user.name || user.email;
     };
-    const err = e => show(e instanceof AuthError && e.status === 401 ? 'Email ose fjalëkalim i gabuar.' : (e.message || 'Gabim.'));
+    const getAccounts = () => JSON.parse(localStorage.getItem('kosova-arkiv-accounts') || '{}');
+    const saveAccounts = accounts => localStorage.setItem('kosova-arkiv-accounts', JSON.stringify(accounts));
+    const getSession = () => JSON.parse(localStorage.getItem('kosova-arkiv-session') || 'null');
+    async function hashPassword(password) {
+        const data = new TextEncoder().encode(password);
+        const digest = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+    }
     document.querySelectorAll('[data-auth-open]').forEach(b => b.addEventListener('click', () => { tab(b.dataset.authOpen); modal.show(); }));
     document.querySelectorAll('[data-auth-tab]').forEach(b => b.addEventListener('click', () => tab(b.dataset.authTab)));
     document.getElementById('loginForm').addEventListener('submit', async e => {
         e.preventDefault();
-        try { render(await login(loginEmail.value, loginPassword.value)); modal.hide(); } catch (x) { err(x); }
+        const accounts = getAccounts();
+        const email = loginEmail.value.trim().toLowerCase();
+        const account = accounts[email];
+        if (!account || account.passwordHash !== await hashPassword(loginPassword.value)) return show('Email ose fjalëkalim i gabuar.');
+        localStorage.setItem('kosova-arkiv-session', JSON.stringify({ name: account.name, email }));
+        render(getSession());
+        modal.hide();
     });
     document.getElementById('signupForm').addEventListener('submit', async e => {
         e.preventDefault();
         if (signupPassword.value.length < 8) return show('Fjalëkalimi duhet të ketë të paktën 8 karaktere.');
-        try {
-            const u = await signup(signupEmail.value, signupPassword.value, { full_name: signupName.value });
-            if (u.emailVerified) { render(u); modal.hide(); } else show('Kontrolloni email-in për të konfirmuar llogarinë.', true);
-        } catch (x) { err(x); }
+        const accounts = getAccounts();
+        const email = signupEmail.value.trim().toLowerCase();
+        if (accounts[email]) return show('Kjo adresë email tashmë është e regjistruar.');
+        accounts[email] = { name: signupName.value.trim(), passwordHash: await hashPassword(signupPassword.value) };
+        saveAccounts(accounts);
+        localStorage.setItem('kosova-arkiv-session', JSON.stringify({ name: accounts[email].name, email }));
+        render(getSession());
+        modal.hide();
     });
     document.getElementById('recoverForm').addEventListener('submit', async e => {
         e.preventDefault();
-        try { await requestPasswordRecovery(recoverEmail.value); show('Linku u dërgua në email.', true); } catch (x) { err(x); }
+        const email = recoverEmail.value.trim().toLowerCase();
+        if (!getAccounts()[email]) return show('Nuk u gjet llogari me këtë email.');
+        localStorage.setItem('kosova-arkiv-recovery', email);
+        tab('reset');
+        show('Vendosni fjalëkalimin e ri.', true);
     });
     document.getElementById('resetForm').addEventListener('submit', async e => {
         e.preventDefault();
-        try { await updateUser({ password: resetPassword.value }); show('Fjalëkalimi u ruajt.', true); } catch (x) { err(x); }
+        if (resetPassword.value.length < 8) return show('Fjalëkalimi duhet të ketë të paktën 8 karaktere.');
+        const email = localStorage.getItem('kosova-arkiv-recovery');
+        const accounts = getAccounts();
+        if (!email || !accounts[email]) return show('Nuk ka kërkesë të vlefshme për rivendosje.');
+        accounts[email].passwordHash = await hashPassword(resetPassword.value);
+        saveAccounts(accounts);
+        localStorage.removeItem('kosova-arkiv-recovery');
+        tab('login');
+        show('Fjalëkalimi u ndryshua. Mund të kyçeni tani.', true);
     });
-    document.getElementById('logoutBtn').addEventListener('click', async () => { await logout(); render(null); });
-    try {
-        const r = await handleAuthCallback();
-        if (r?.type === 'recovery') { tab('reset'); modal.show(); }
-    } catch (x) {}
-    render(await getUser());
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('kosova-arkiv-session');
+        render(null);
+    });
+    render(getSession());
 </script>
 
 </body>
