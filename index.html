@@ -956,7 +956,6 @@
                     <form id="archiveForm" name="material-arkivi" action="https://formsubmit.co/arkivkosova@gmail.com" method="POST" enctype="multipart/form-data">
                         <input type="hidden" name="_subject" value="Material i ri për Arkivin e Kosovës">
                         <input type="hidden" name="_template" value="table">
-                        <input type="hidden" name="_captcha" value="false">
                         <input type="hidden" id="archiveNext" name="_next" value="">
                         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
                         <div class="row g-3">
@@ -987,7 +986,8 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fs-7 text-uppercase" for="fFile" data-i18n="fFile">Bashkëngjit Skedarin (opsionale)</label>
-                                <input type="file" id="fFile" name="skedari" class="form-control rounded-0 py-3" accept="image/*,.pdf,audio/*,video/*">
+                                <input type="file" id="fFile" name="attachment" class="form-control rounded-0 py-3" accept="image/*,.pdf,audio/*,video/*">
+                                <div class="form-text text-muted fs-7">Skedari bashkëngjitet në email. Madhësia maksimale: 10 MB.</div>
                             </div>
                             <div class="col-12">
                                 <label class="form-label fs-7 text-uppercase" for="fDesc" data-i18n="fDesc">Përshkrimi i Materialit dhe Historia e Tij</label>
@@ -1157,6 +1157,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
     /* ================= TEMA: DARK / DAY ANTIK ================= */
     const themeToggle = document.getElementById('themeToggle');
@@ -1429,79 +1431,193 @@
     });
     document.getElementById('archiveNext').value =
         `${window.location.origin}${window.location.pathname}?submitted=1#kontribuho`;
+    const archiveForm = document.getElementById('archiveForm');
+    const archiveFormMsg = document.getElementById('archiveFormMsg');
+    const archiveFile = document.getElementById('fFile');
+    const archiveSubmitButton = archiveForm.querySelector('button[type="submit"]');
+    const maxArchiveFileBytes = 10 * 1024 * 1024;
+    if (new URLSearchParams(window.location.search).get('submitted') === '1') {
+        archiveFormMsg.className = 'auth-msg mt-3 success';
+        archiveFormMsg.textContent = 'Faleminderit! Materiali u dërgua për shqyrtim.';
+    }
+    archiveForm.addEventListener('submit', event => {
+        const file = archiveFile.files && archiveFile.files[0];
+        if (file && file.size > maxArchiveFileBytes) {
+            event.preventDefault();
+            archiveFormMsg.className = 'auth-msg mt-3 error';
+            archiveFormMsg.textContent = 'Skedari është mbi 10 MB. Zgjidhni një skedar më të vogël.';
+            return;
+        }
+        archiveSubmitButton.disabled = true;
+        archiveFormMsg.className = 'auth-msg mt-3';
+        archiveFormMsg.textContent = 'Duke dërguar materialin…';
+    });
 </script>
 <script>
-    const modal = new bootstrap.Modal(document.getElementById('authModal'));
-    const msg = document.getElementById('authMsg');
-    const show = (text, ok) => { msg.className = 'auth-msg mt-3 ' + (ok ? 'success' : 'error'); msg.textContent = text; };
+    const authModal = new bootstrap.Modal(document.getElementById('authModal'));
+    const authMsg = document.getElementById('authMsg');
+    const supabaseConfig = window.KA_SUPABASE_CONFIG || {};
+    const hasSupabaseSdk = typeof window.supabase?.createClient === 'function';
+    const supabaseReady = hasSupabaseSdk
+        && typeof supabaseConfig.url === 'string'
+        && supabaseConfig.url.startsWith('https://')
+        && !supabaseConfig.url.includes('YOUR_PROJECT')
+        && typeof supabaseConfig.anonKey === 'string'
+        && supabaseConfig.anonKey.length > 20
+        && !supabaseConfig.anonKey.includes('YOUR_');
+    let supabaseClient = null;
+    let supabaseInitError = '';
+    if (supabaseReady) {
+        try {
+            supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey);
+        } catch (error) {
+            supabaseInitError = error instanceof Error ? error.message : 'Kontrollo URL-në dhe çelësin publik të Supabase.';
+        }
+    }
+    const authSetupMessage = supabaseInitError
+        ? `Konfigurimi i llogarive ka gabim: ${supabaseInitError}`
+        : !hasSupabaseSdk
+            ? 'Shërbimi i llogarive nuk u ngarkua. Kontrollo lidhjen me internetin dhe provo përsëri.'
+            : 'Regjistrimi dhe kyçja nuk janë lidhur ende me shërbimin e llogarive.';
+    const showAuthMessage = (text, success) => {
+        authMsg.className = 'auth-msg mt-3 ' + (success ? 'success' : 'error');
+        authMsg.textContent = text;
+    };
     const tab = name => {
         document.querySelectorAll('[data-auth-panel]').forEach(f => f.classList.toggle('d-none', f.dataset.authPanel !== name));
         document.querySelectorAll('.auth-tabs [data-auth-tab]').forEach(t => t.classList.toggle('active', t.dataset.authTab === name));
-        msg.textContent = '';
+        authMsg.className = 'auth-msg mt-3';
+        authMsg.textContent = '';
+        if (!supabaseClient) showAuthMessage(authSetupMessage, false);
     };
     const render = user => {
         document.getElementById('authGuest').classList.toggle('d-none', !!user);
         document.getElementById('authUser').classList.toggle('d-none', !user);
         document.getElementById('authUser').classList.toggle('d-flex', !!user);
-        if (user) document.getElementById('authUserName').textContent = user.name || user.email;
+        if (user) document.getElementById('authUserName').textContent =
+            user.user_metadata?.full_name || user.email || '';
     };
-    const getAccounts = () => JSON.parse(localStorage.getItem('kosova-arkiv-accounts') || '{}');
-    const saveAccounts = accounts => localStorage.setItem('kosova-arkiv-accounts', JSON.stringify(accounts));
-    const getSession = () => JSON.parse(localStorage.getItem('kosova-arkiv-session') || 'null');
-    async function hashPassword(password) {
-        const data = new TextEncoder().encode(password);
-        const digest = await crypto.subtle.digest('SHA-256', data);
-        return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('');
-    }
-    document.querySelectorAll('[data-auth-open]').forEach(b => b.addEventListener('click', () => { tab(b.dataset.authOpen); modal.show(); }));
+    document.querySelectorAll('[data-auth-open]').forEach(button => button.addEventListener('click', () => {
+        tab(button.dataset.authOpen);
+        authModal.show();
+    }));
     document.querySelectorAll('[data-auth-tab]').forEach(b => b.addEventListener('click', () => tab(b.dataset.authTab)));
-    document.getElementById('loginForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        const accounts = getAccounts();
-        const email = loginEmail.value.trim().toLowerCase();
-        const account = accounts[email];
-        if (!account || account.passwordHash !== await hashPassword(loginPassword.value)) return show('Email ose fjalëkalim i gabuar.');
-        localStorage.setItem('kosova-arkiv-session', JSON.stringify({ name: account.name, email }));
-        render(getSession());
-        modal.hide();
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!supabaseClient) return showAuthMessage(authSetupMessage, false);
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const password = document.getElementById('loginPassword').value;
+        try {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) return showAuthMessage(error.message, false);
+            render(data.user);
+            form.reset();
+            authModal.hide();
+        } catch (error) {
+            showAuthMessage(error instanceof Error ? error.message : 'Kyçja dështoi. Provo përsëri.', false);
+        } finally {
+            button.disabled = false;
+        }
     });
-    document.getElementById('signupForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        if (signupPassword.value.length < 8) return show('Fjalëkalimi duhet të ketë të paktën 8 karaktere.');
-        const accounts = getAccounts();
-        const email = signupEmail.value.trim().toLowerCase();
-        if (accounts[email]) return show('Kjo adresë email tashmë është e regjistruar.');
-        accounts[email] = { name: signupName.value.trim(), passwordHash: await hashPassword(signupPassword.value) };
-        saveAccounts(accounts);
-        localStorage.setItem('kosova-arkiv-session', JSON.stringify({ name: accounts[email].name, email }));
-        render(getSession());
-        modal.hide();
+    document.getElementById('signupForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!supabaseClient) return showAuthMessage(authSetupMessage, false);
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        const name = document.getElementById('signupName').value.trim();
+        const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+        const password = document.getElementById('signupPassword').value;
+        try {
+            const { data, error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: { full_name: name },
+                    emailRedirectTo: `${window.location.origin}${window.location.pathname}`
+                }
+            });
+            if (error) return showAuthMessage(error.message, false);
+            if (!data.session) {
+                showAuthMessage('Llogaria u krijua. Konfirmo adresën përmes emailit për t’u kyçur.', true);
+                form.reset();
+                return;
+            }
+            render(data.user);
+            form.reset();
+            authModal.hide();
+        } catch (error) {
+            showAuthMessage(error instanceof Error ? error.message : 'Regjistrimi dështoi. Provo përsëri.', false);
+        } finally {
+            button.disabled = false;
+        }
     });
-    document.getElementById('recoverForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        const email = recoverEmail.value.trim().toLowerCase();
-        if (!getAccounts()[email]) return show('Nuk u gjet llogari me këtë email.');
-        localStorage.setItem('kosova-arkiv-recovery', email);
-        tab('reset');
-        show('Vendosni fjalëkalimin e ri.', true);
+    document.getElementById('recoverForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!supabaseClient) return showAuthMessage(authSetupMessage, false);
+        const email = document.getElementById('recoverEmail').value.trim().toLowerCase();
+        try {
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                redirectTo: `${window.location.origin}${window.location.pathname}`
+            });
+            if (error) return showAuthMessage(error.message, false);
+            showAuthMessage('Nëse llogaria ekziston, do të marrësh email me lidhjen për rivendosje.', true);
+        } catch (error) {
+            showAuthMessage(error instanceof Error ? error.message : 'Dërgimi i emailit dështoi.', false);
+        }
     });
-    document.getElementById('resetForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        if (resetPassword.value.length < 8) return show('Fjalëkalimi duhet të ketë të paktën 8 karaktere.');
-        const email = localStorage.getItem('kosova-arkiv-recovery');
-        const accounts = getAccounts();
-        if (!email || !accounts[email]) return show('Nuk ka kërkesë të vlefshme për rivendosje.');
-        accounts[email].passwordHash = await hashPassword(resetPassword.value);
-        saveAccounts(accounts);
-        localStorage.removeItem('kosova-arkiv-recovery');
-        tab('login');
-        show('Fjalëkalimi u ndryshua. Mund të kyçeni tani.', true);
+    document.getElementById('resetForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!supabaseClient) return showAuthMessage(authSetupMessage, false);
+        const password = document.getElementById('resetPassword').value;
+        const button = event.currentTarget.querySelector('button[type="submit"]');
+        button.disabled = true;
+        try {
+            const { data, error } = await supabaseClient.auth.updateUser({ password });
+            if (error) return showAuthMessage(error.message, false);
+            render(data.user);
+            event.currentTarget.reset();
+            showAuthMessage('Fjalëkalimi u ndryshua me sukses.', true);
+            authModal.hide();
+        } catch (error) {
+            showAuthMessage(error instanceof Error ? error.message : 'Ndryshimi i fjalëkalimit dështoi.', false);
+        } finally {
+            button.disabled = false;
+        }
     });
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-        localStorage.removeItem('kosova-arkiv-session');
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        if (!supabaseClient) return showAuthMessage(authSetupMessage, false);
+        try {
+            const { error } = await supabaseClient.auth.signOut();
+            if (error) return showAuthMessage(error.message, false);
+            render(null);
+        } catch (error) {
+            showAuthMessage(error instanceof Error ? error.message : 'Dalja dështoi. Provo përsëri.', false);
+        }
+    });
+    if (supabaseClient) {
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+            render(session?.user || null);
+            if (event === 'PASSWORD_RECOVERY') {
+                tab('reset');
+                authModal.show();
+                showAuthMessage('Vendos fjalëkalimin e ri.', true);
+            }
+        });
+        supabaseClient.auth.getSession()
+            .then(({ data, error }) => {
+                if (error) return showAuthMessage(error.message, false);
+                render(data.session?.user || null);
+            })
+            .catch(error => {
+                showAuthMessage(error instanceof Error ? error.message : 'Nuk u mor gjendja e llogarisë.', false);
+            });
+    } else {
         render(null);
-    });
-    render(getSession());
+    }
 </script>
 
 </body>
