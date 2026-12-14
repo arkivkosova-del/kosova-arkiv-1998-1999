@@ -543,6 +543,7 @@
                     </div>
                     <div class="d-flex flex-wrap gap-3">
                         <a href="images/recaku-poster.svg" download="recaku-15-janar-1999.svg" class="btn btn-gold px-4 py-3 rounded-0 text-uppercase fw-bold"><span data-i18n="download">Shkarko / Shiko dokumentin</span></a>
+                        <button type="button" id="watchRecak" class="btn btn-outline-light px-4 py-3 rounded-0 text-uppercase fw-bold">▶ Shiko videon</button>
                         <button type="button" class="btn btn-outline-light px-4 py-3 rounded-0 text-uppercase fw-bold" data-i18n="preview" data-title="Masakra e Reçakut" data-category="dokument" data-year="1999" data-image="images/recaku-poster.svg" data-description="Dokumentimi i masakrisë së Reçakut, një nga ngjarjet më të dhimbshme të luftës dhe një simbol i kujtesës kombëtare për Kosovën.">Shiko</button>
                     </div>
                 </div>
@@ -734,6 +735,18 @@
                                 </div>
                                 <h5 class="font-serif" style="color:var(--text-light)">Reçaku — 15 Janar 1999</h5>
                                 <p class="text-muted fs-7 mt-2">Më 15 janar 1999, në fshatin Reçak u vranë 45 civilë shqiptarë nga forcat serbe. Masakra e Reçakut shkaktoi reagim të fortë ndërkombëtar dhe u bë një nga ngjarjet që ndikuan në rritjen e presionit ndërkombëtar ndaj regjimit të Slobodan Miloševićit.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="recakVideo" class="col-md-6 archive-card" data-category="video" data-year="1999" data-zone="recak" data-title="Masakra e Reçakut — 15 janar 1999" data-video="https://www.rferl.org/embed/player/0/29709723.html?type=video" data-description="Dokumentim në video i masakrës së Reçakut. Burimi: Radio Evropa e Lirë (RFE/RL).">
+                        <div class="card-custom h-100 p-0 overflow-hidden">
+                            <div class="img-wrap"><img src="images/recaku-poster.svg" class="w-100 object-fit-cover" style="height: 250px;" alt="Reçak, 15 janar 1999"></div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between mb-2"><span class="badge bg-dark fs-7">Video</span><span class="text-muted fs-7">1999</span></div>
+                                <h5 class="font-serif" style="color:var(--text-light)">Masakra e Reçakut — 15 janar 1999</h5>
+                                <p class="text-muted fs-7 mt-2">Dokumentim në video nga Radio Evropa e Lirë (RFE/RL).</p>
+                                <button type="button" class="btn btn-outline-light rounded-0">▶ Shiko videon</button>
                             </div>
                         </div>
                     </div>
@@ -1240,11 +1253,11 @@
         const documentAction = document.getElementById('modalDocumentAction');
         const modalMedia = document.getElementById('modalMedia');
         if (item.category === 'video' && item.video) {
-            const videoId = item.video.match(/embed\/([^?]+)/)?.[1] || '';
+            const videoId = item.video.match(/^https:\/\/www\.youtube\.com\/embed\/([^?]+)/)?.[1];
             modalMedia.innerHTML = `<iframe src="${item.video}" title="${item.title || 'Video dokumentare'}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-            documentAction.href = videoId ? `https://www.youtube.com/watch?v=${videoId}` : '#';
+            documentAction.href = videoId ? `https://www.youtube.com/watch?v=${videoId}` : item.video;
             documentAction.removeAttribute('download');
-            documentAction.innerHTML = '<span>Shiko në YouTube</span>';
+            documentAction.textContent = videoId ? 'Shiko në YouTube' : 'Shiko në RFE/RL';
         } else {
             modalMedia.innerHTML = `<img id="modalImage" src="${item.image || ''}" alt="Preview archive item">`;
             documentAction.href = item.image || '#';
@@ -1281,6 +1294,9 @@
     document.getElementById('nextPage').addEventListener('click', () => {
         const totalPages = Math.max(1, Math.ceil(getVisibleCards().length / pageSize));
         if (currentPage < totalPages) { currentPage += 1; renderCatalog(); }
+    });
+    document.getElementById('watchRecak').addEventListener('click', () => {
+        openArchiveModal(document.getElementById('recakVideo').dataset);
     });
     document.querySelectorAll('.archive-card').forEach(card => {
         card.addEventListener('click', () => {
